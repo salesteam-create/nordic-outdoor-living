@@ -511,10 +511,36 @@ $("#reserveBtn").addEventListener("click", function(){
   function state(p){
     return { draw:ease(0, .2, p), panel:ease(.2, .3, p) - ease(.42, .5, p), th:mix(150, 32, ease(.42, .6, p)) * R, ex:ease(.62, .86, p), call:ease(.84, .92, p) };
   }
+  /* paint order: if two boxes are apart along some axis, the one on the far side from the camera goes first.
+     Comparing centres alone fails for long parts (the back wall would cover the cabinets in front of it). */
+  function behind(a, b){
+    for (var k = 0; k < 3; k++){
+      var c = cam[k]; if (Math.abs(c) < 1e-6) continue;
+      if (a.b[k * 2 + 1] <= b.b[k * 2] + .01) return c > 0 ? 1 : -1;   // a on the low side of b
+      if (b.b[k * 2 + 1] <= a.b[k * 2] + .01) return c > 0 ? -1 : 1;   // a on the high side of b
+    }
+    return 0;
+  }
+  function depthOrder(items){
+    var n = items.length, before = items.map(function(){ return []; }), deg = items.map(function(){ return 0; }), i, j;
+    for (i = 0; i < n; i++) for (j = i + 1; j < n; j++){
+      var r = behind(items[i], items[j]);
+      if (r > 0){ before[i].push(j); deg[j]++; } else if (r < 0){ before[j].push(i); deg[i]++; }
+    }
+    var out = [], left = items.map(function(_, k){ return k; });
+    while (left.length){
+      // among parts with nothing left behind them, take the farthest; break any cycle the same way
+      var ready = left.filter(function(k){ return deg[k] === 0; }), pool = ready.length ? ready : left;
+      pool.sort(function(x, y){ return items[y].f - items[x].f; });
+      var k0 = pool[0]; out.push(items[k0]); left.splice(left.indexOf(k0), 1);
+      before[k0].forEach(function(t){ deg[t]--; }); deg[k0] = -1;
+    }
+    return out;
+  }
   function build(s){
     setCam(s.th);
     var out = [], list = PARTS.map(function(pt0, idx){ var b = moved(pt0, s.ex); return { pt:pt0, b:b, idx:idx, f:far([(b[0] + b[1]) / 2, (b[2] + b[3]) / 2, (b[4] + b[5]) / 2]) }; });
-    list.sort(function(a, b){ return b.f - a.f; });
+    list = depthOrder(list);
     list.forEach(function(it){
       var t = clamp(s.draw * 1.6 - it.idx / PARTS.length * .6), d = (1 - t).toFixed(3), det = it.pt.det;
       faces(it.b).forEach(function(f){
