@@ -158,20 +158,21 @@ $$(".arrows").forEach(function(a){
 })();
 
 /* ---------- POD showcase, pinned and driven by scroll:
-   1. the wordmark sinks away  2. a white line sketch of the POD draws itself on the sage, with dimension lines
-   3. the photo takes its place  4. it grows to full screen  5. the camera zooms to four features with callouts
-   6. it pulls back to the sizes and Reserve ---------- */
+   1. the wordmark sinks away  2. a white line sketch of the POD draws itself, then its parts are named
+   3. the photo takes its place  4. it grows to full screen  5. the feature card and title appear.
+   Scrolling never zooms. Picking a feature on the card zooms the photo to it; picking it again,
+   "Show the whole POD", Esc or a click on the photo pulls back. ---------- */
 (function(){
   var sec = $("#pod"); if (!sec || !$(".sage-pin", sec)) return;
   var pin = $(".sage-pin", sec), media = $(".sage-media", sec), art = $(".sage-art", sec), photo = $("img", art), sketch = $(".sage-sketch", sec),
-      groups = $$(".sage-sketch g[data-g]", sec), dims = $(".sk-dims", sec), word = $(".sage-word", sec), top = $(".sage-top", sec),
-      shade = $(".sage-shade", sec), fshade = $(".sage-fshade", sec), end = $(".sage-end", sec), endLink = $("a", end),
-      texts = $$(".co-text", sec), line = $(".co-line", sec), dot = $(".co-dot", sec);
-  var IW = 1170, IH = 780, L = {}, ticking = false;
+      groups = $$(".sage-sketch g[data-g]", sec), dims = $(".sk-dims", sec), labs = $$(".sk-lab", sec), word = $(".sage-word", sec), top = $(".sage-top", sec),
+      shade = $(".sage-shade", sec), ui = $(".pod-ui", sec), card = $(".pod-card", sec), items = $$(".pc-list li", sec), back = $(".pc-back", sec),
+      cta = $(".pod-foot a", sec), line = $(".pod-line", sec), dot = $(".pod-dot", sec);
+  var IW = 2000, IH = 857, SK = .905, L = {}, ticking = false, sel = -1, shown = false; // photo pixels; the sketch is drawn at SK of them
   // focus points in photo pixels, and how far to zoom
-  var SPOTS = [ { fx:1005, fy:300, s:2.1 }, { fx:300, fy:480, s:2.1 }, { fx:616, fy:480, s:2 }, { fx:886, fy:595, s:2 } ];
-  var DRAW = [ [.03, .1], [.07, .14], [.11, .18], [.16, .22] ], PHOTO = [.25, .31], GROW = [.3, .42];
-  var F0 = .45, FS = .11, FEND = .9;
+  var SPOTS = [ { fx:1372, fy:360, s:1.7 }, { fx:733, fy:450, s:1.8 }, { fx:1028, fy:505, s:1.7 }, { fx:1262, fy:620, s:1.7 } ];
+  var OV = { fx:IW / 2, fy:IH / 2, s:1, ov:1 }, cam = OV, anim = null;
+  var DRAW = [ [.04, .12], [.08, .16], [.12, .2], [.17, .24] ], LAB = .24, PHOTO = [.33, .41], GROW = [.41, .55], UI = [.57, .64];
   function clamp(v){ return v < 0 ? 0 : v > 1 ? 1 : v; }
   function ease(a, b, p){ var t = clamp((p - a) / (b - a)); return t * t * (3 - 2 * t); }
   function mix(a, b, t){ return a + (b - a) * t; }
@@ -181,83 +182,108 @@ $$(".arrows").forEach(function(a){
     var size = 100 * (W - 2 * Math.max(12, W * .02)) / word.offsetWidth;
     size = Math.min(size, H * .5 / .74);
     word.style.fontSize = size.toFixed(1) + "px";
-    // the drawing (with its dimension lines) fits the space under the headline; the wordmark is gone by then
-    var zone = top.offsetTop + top.offsetHeight + 28, aw = Math.min(W * .84, W - 32), ah = H - zone - 28;
-    var u = Math.min(aw / 1060, ah / 650);
-    var w = IW * u, h = IH * u;
-    L = { W:W, H:H, capH:size * .72, u:u, x:W / 2 - 590 * u, y:zone + ah / 2 - 512 * u, w:w, h:h, mob:W < 860 };
+    // the drawing, its labels and dimension lines (about 1000 x 670 photo px around 1017, 503) fit the space under the headline
+    var zone = top.offsetTop + top.offsetHeight + 20, aw = Math.min(W * .86, W - 32), ah = H - zone - 20;
+    var u = Math.min(aw / 1000, ah / 670);
+    sketch.style.setProperty("--lf", Math.max(21, 10.5 / (u * SK)).toFixed(1) + "px"); // labels stay readable on small screens
+    L = { W:W, H:H, capH:size * .72, u:u, x:W / 2 - 1017 * u, y:zone + ah / 2 - 503 * u, w:IW * u, h:IH * u, mob:W < 860 };
+    // phones: the wide photo settles at the top, tall enough to show the whole POD; the card sits below on a dark panel
+    L.fh = L.mob ? Math.min(H - 300, Math.round(W * IH / 760)) : H;
+    var sinkT = $("text", labs[1]); // on a phone the sink label starts right of the roof post instead of centring on the tap
+    sinkT.setAttribute("x", L.mob ? 206 : 281); sinkT.setAttribute("text-anchor", L.mob ? "start" : "middle");
+    // overview: on desktop the POD sits right of centre, clear of the card
+    OV.fx = L.mob ? 1000 : 880;
+    if (sel < 0 && !anim) cam = OV;
     update();
   }
   function progress(){
     var r = sec.getBoundingClientRect(), stick = stickH(), span = r.height - (innerHeight - stick);
     return span > 0 ? clamp((stick - r.top) / span) : 0;
   }
-  function blend(a, b, t){ return { fx:mix(a.fx, b.fx, t), fy:mix(a.fy, b.fy, t), s:mix(a.s, b.s, t), ov:mix(a.ov || 0, b.ov || 0, t) }; }
-  function state(p){
-    var ov = { fx:IW / 2, fy:IH / 2, s:1, ov:1 }, list = [ov].concat(SPOTS);
-    if (p >= FEND) return blend(SPOTS[3], ov, ease(FEND, FEND + .04, p));
-    for (var i = SPOTS.length - 1; i >= 0; i--){ var t0 = F0 + i * FS; if (p >= t0) return blend(list[i], list[i + 1], ease(t0, t0 + .03, p)); }
-    return ov;
+  // camera moves only on a click, over ~0.9 s
+  function go(to){
+    var from = cam, t0 = performance.now(), D = 900;
+    if (anim) cancelAnimationFrame(anim);
+    (function step(now){
+      var t = clamp((now - t0) / D); t = t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      cam = { fx:mix(from.fx, to.fx, t), fy:mix(from.fy, to.fy, t), s:mix(from.s, to.s, t), ov:mix(from.ov || 0, to.ov || 0, t), k:t };
+      update();
+      anim = t < 1 ? requestAnimationFrame(step) : null;
+    })(t0);
   }
+  function pick(i){
+    if (i === sel) i = -1;
+    sel = i;
+    items.forEach(function(li, j){ li.classList.toggle("on", j === i); $("button", li).setAttribute("aria-expanded", String(j === i)); });
+    ui.classList.toggle("zoom", i >= 0);
+    art.style.cursor = i >= 0 ? "zoom-out" : "";
+    go(i >= 0 ? SPOTS[i] : OV);
+  }
+  items.forEach(function(li, i){ $("button", li).addEventListener("click", function(){ pick(i); }); });
+  back.addEventListener("click", function(){ pick(sel); });
+  media.addEventListener("click", function(){ if (sel >= 0 && shown) pick(sel); });
+  addEventListener("keydown", function(e){ if (e.key === "Escape" && sel >= 0) pick(sel); });
   function update(){
     ticking = false;
-    var stat = sec.classList.contains("static"), q = stat ? .23 : progress();
+    var stat = sec.classList.contains("static"), q = stat ? 1 : progress();
     // 1. wordmark sinks before anything is drawn, so the two never overlap
-    var w = ease(0, .06, q);
+    var w = ease(0, .05, q);
     word.style.transform = "translate(-50%," + (w * L.capH * 1.1).toFixed(1) + "px)";
-    word.style.opacity = (1 - ease(.01, .05, q)).toFixed(3);
-    // 2. sketch
+    word.style.opacity = (1 - ease(.01, .045, q)).toFixed(3);
+    // 2. sketch, then its labels and sizes
     groups.forEach(function(gr, i){ gr.style.setProperty("--d", (1 - ease(DRAW[i][0], DRAW[i][1], q)).toFixed(4)); });
-    dims.style.opacity = ease(.2, .23, q).toFixed(3);
+    labs.forEach(function(el, i){ var a = LAB + i * .012, v = ease(a, a + .025, q); el.style.opacity = v.toFixed(3); el.style.transform = "translateY(" + (8 * (1 - v)).toFixed(1) + "px)"; });
+    dims.style.opacity = ease(.25, .29, q).toFixed(3);
     // 3. photo replaces the drawing; headline leaves
     var ph = ease(PHOTO[0], PHOTO[1], q);
     photo.style.opacity = ph.toFixed(3);
     sketch.style.opacity = (1 - ease(PHOTO[0] + .02, PHOTO[1], q)).toFixed(3);
     media.classList.toggle("lit", ph > .02);
-    var t = ease(.21, .25, q);
+    var t = ease(.3, .34, q);
     top.style.opacity = (1 - t).toFixed(3); top.style.transform = "translateY(" + (-24 * t).toFixed(1) + "px)";
     // 4. grow to full screen
-    var g = ease(GROW[0], GROW[1], q), mw = L.w + (L.W - L.w) * g, mh = L.h + (L.H - L.h) * g;
+    var g = ease(GROW[0], GROW[1], q), mw = L.w + (L.W - L.w) * g, mh = L.h + (L.fh - L.h) * g;
     media.style.left = (L.x * (1 - g)).toFixed(1) + "px";
     media.style.top = (L.y * (1 - g)).toFixed(1) + "px";
     media.style.width = mw.toFixed(1) + "px";
     media.style.height = mh.toFixed(1) + "px";
     media.style.borderRadius = (8 * (1 - g)).toFixed(1) + "px";
-    // 5. camera
+    // 5. feature card and title
+    var e = ease(UI[0], UI[1], q), on = e > .5;
+    ui.style.opacity = e.toFixed(3);
+    card.style.transform = "translateY(" + (20 * (1 - e)).toFixed(1) + "px)";
+    shade.style.opacity = e.toFixed(3);
+    pin.style.background = L.mob && g > 0 ? "rgb(" + [139, 147, 140].map(function(c, i){ return Math.round(mix(c, [24, 24, 22][i], g)); }).join(",") + ")" : "";
+    if (on !== shown){
+      shown = on; ui.classList.toggle("on", on); ui.setAttribute("aria-hidden", String(!on));
+      items.forEach(function(li){ $("button", li).tabIndex = on ? 0 : -1; }); back.tabIndex = cta.tabIndex = on ? 0 : -1;
+      if (!on && sel >= 0){ pick(sel); return; } // scrolled back up: pull out of any close-up
+    }
+    // camera (only a click moves it)
     var k = Math.max(mw / IW, mh / IH), aw = IW * k, ah = IH * k, ax = (mw - aw) / 2, ay = (mh - ah) / 2;
-    var cam = state(q), X = L.mob ? mw * .5 : mw * .64, Y = L.mob ? mh * .34 : mh * .5;
+    var X = L.mob ? mw * .5 : mw * .66, Y = mh * .5;
     X = mix(X, ax + aw / 2, cam.ov); Y = mix(Y, ay + ah / 2, cam.ov);
-    var tx = X - ax - cam.s * cam.fx * k, ty = Y - ay - cam.s * cam.fy * k;
+    var fx = cam.fx + (IW / 2 - OV.fx) * (1 - g) * cam.ov; // the overview's shift to the right only applies once full screen
+    var tx = X - ax - cam.s * fx * k, ty = Y - ay - cam.s * cam.fy * k;
     if (g > 0){ tx = Math.min(-ax, Math.max(mw - ax - cam.s * aw, tx)); ty = Math.min(-ay, Math.max(mh - ay - cam.s * ah, ty)); }
     art.style.left = ax.toFixed(1) + "px"; art.style.top = ay.toFixed(1) + "px";
     art.style.width = aw.toFixed(1) + "px"; art.style.height = ah.toFixed(1) + "px";
     art.style.transform = "translate(" + tx.toFixed(1) + "px," + ty.toFixed(1) + "px) scale(" + cam.s.toFixed(4) + ")";
-    sketch.style.strokeWidth = (1.5 * IW / (aw * cam.s)).toFixed(3); // a steady 1.5 px line at any size
-    // callouts
-    var vis = 0, on = -1;
-    texts.forEach(function(el, i){
-      var t0 = F0 + i * FS, v = ease(t0 + .02, t0 + .04, q) - (i < 3 ? ease(t0 + .09, t0 + .105, q) : ease(FEND - .015, FEND, q));
-      v = stat ? 0 : clamp(v);
-      el.style.opacity = v.toFixed(3);
-      el.style.transform = L.mob ? "translateY(" + (16 * (1 - v)).toFixed(1) + "px)" : "translateY(calc(-50% + " + (16 * (1 - v)).toFixed(1) + "px))";
-      if (v > vis){ vis = v; on = i; }
-    });
-    fshade.style.opacity = vis.toFixed(3);
-    if (on >= 0){
-      var sp = SPOTS[on], px = ax + tx + cam.s * sp.fx * k, py = ay + ty + cam.s * sp.fy * k, el = texts[on];
-      var x1 = L.mob ? px : el.offsetLeft + el.offsetWidth + 20, y1 = L.mob ? el.offsetTop - 16 : py;
-      var dx = px - x1, dy = py - y1, len = Math.sqrt(dx * dx + dy * dy) - 9;
-      line.style.left = x1.toFixed(1) + "px"; line.style.top = y1.toFixed(1) + "px";
-      line.style.width = Math.max(0, len * vis).toFixed(1) + "px";
-      line.style.transform = "rotate(" + Math.atan2(dy, dx) + "rad)";
+    sketch.style.strokeWidth = (1.5 * IW / (aw * cam.s * SK)).toFixed(3); // a steady 1.5 px line at any size
+    // marker on the chosen feature, with a line from its row on the card (desktop)
+    var vis = sel >= 0 ? clamp(((cam.k == null ? 1 : cam.k) - .55) / .45) : 0;
+    if (sel >= 0){
+      var sp = SPOTS[sel], px = ax + tx + cam.s * sp.fx * k, py = ay + ty + cam.s * sp.fy * k;
       dot.style.left = px.toFixed(1) + "px"; dot.style.top = py.toFixed(1) + "px";
+      if (!L.mob){
+        var b = $("button", items[sel]).getBoundingClientRect(), pr = pin.getBoundingClientRect(), cr = card.getBoundingClientRect();
+        var x1 = cr.right - pr.left + 14, y1 = b.top + b.height / 2 - pr.top, dx = px - x1, dy = py - y1, len = Math.max(0, Math.sqrt(dx * dx + dy * dy) - 10);
+        line.style.left = x1.toFixed(1) + "px"; line.style.top = y1.toFixed(1) + "px";
+        line.style.width = (len * vis).toFixed(1) + "px"; line.style.transform = "rotate(" + Math.atan2(dy, dx) + "rad)";
+      }
     }
-    line.style.opacity = dot.style.opacity = vis.toFixed(3);
-    // 6. sizes and Reserve over the whole photo
-    shade.style.opacity = ease(.92, .96, q).toFixed(3);
-    var e = ease(.94, .98, q);
-    end.style.opacity = e.toFixed(3); end.style.transform = "translateY(" + (24 * (1 - e)).toFixed(1) + "px)";
-    var shown = e > .5; end.classList.toggle("on", shown); end.setAttribute("aria-hidden", String(!shown)); endLink.tabIndex = shown ? 0 : -1;
+    dot.style.opacity = vis.toFixed(3);
+    line.style.opacity = L.mob ? 0 : vis.toFixed(3);
   }
   if (reduce) sec.classList.add("static");
   else addEventListener("scroll", function(){ if (!ticking){ ticking = true; requestAnimationFrame(update); } }, { passive:true });
