@@ -565,7 +565,7 @@ $("#reserveBtn").addEventListener("click", function(){
     var out = [], list = PARTS.map(function(pt0, idx){ var b = moved(pt0, s.ex); return { pt:pt0, b:b, idx:idx, f:far([(b[0] + b[1]) / 2, (b[2] + b[3]) / 2, (b[4] + b[5]) / 2]) }; });
     list = depthOrder(list);
     list.forEach(function(it){
-      var t = clamp(s.draw * 1.6 - it.idx / PARTS.length * .6), d = (1 - t).toFixed(3), det = it.pt.det;
+      var t = ease(0, 1, s.draw * 1.6 - it.idx / PARTS.length * .6), d = (1 - t).toFixed(3), det = it.pt.det;
       faces(it.b).forEach(function(f){
         if (f.n[0] * cam[0] + f.n[1] * cam[1] + f.n[2] * cam[2] <= .02) return;
         out.push('<path class="xf" style="fill-opacity:' + (t * t).toFixed(3) + ';stroke-dashoffset:' + d + '" pathLength="1" d="' + poly(f.m, [[0, 0], [f.w, 0], [f.w, f.h], [0, f.h]]) + '"/>');
@@ -663,22 +663,37 @@ $("#reserveBtn").addEventListener("click", function(){
     var r = sec.getBoundingClientRect(), stick = stickH(), span = r.height - (innerHeight - stick);
     return span > 0 ? clamp((stick - r.top) / span) : 1;
   }
-  function draw(){
-    ticking = false;
-    var p = sec.classList.contains("static") ? 1 : progress(), s = state(p);
-    // start sketching while the section scrolls into view, so the frame is never empty
-    var r = sec.getBoundingClientRect(), lead = clamp((innerHeight - r.top) / Math.max(1, innerHeight - stickH()));
-    s.draw = Math.max(s.draw, lead * .7);
-    // one screen pixel in drawing units, so line weights stay crisp at any size
+  // scroll sets a target; the drawing glides toward it every frame, so wheel steps never show as jumps
+  function lead(){ var r = sec.getBoundingClientRect(); return clamp((innerHeight - r.top) / Math.max(1, innerHeight - stickH())); }
+  var cur = null, last = 0;
+  function render(p, l){
+    var s = state(p);
+    // one continuous line drawing from the moment the section enters until it is fully drawn
+    s.draw = clamp(ease(0, 1, l) * .45 + ease(0, .17, p) * .55);
     frame(s);
     svg.innerHTML = build(s).join("") + callouts(s);
     bar.style.transform = "scaleX(" + p.toFixed(4) + ")";
     var k = p < .3 ? 0 : p < .5 ? 1 : 2;
     steps.forEach(function(li, j){ li.classList.toggle("on", j === k); });
   }
+  function draw(now){
+    ticking = false;
+    if (sec.classList.contains("static")){ render(1, 1); return; }
+    var tp = progress(), tl = lead();
+    now = now || performance.now();
+    if (!cur){ cur = { p:tp, l:tl }; last = now; }
+    var dt = Math.min(64, now - last); last = now;
+    var a = 1 - Math.exp(-dt / 110);
+    cur.p += (tp - cur.p) * a; cur.l += (tl - cur.l) * a;
+    if (Math.abs(tp - cur.p) < 1e-4) cur.p = tp;
+    if (Math.abs(tl - cur.l) < 1e-4) cur.l = tl;
+    render(cur.p, cur.l);
+    if (cur.p !== tp || cur.l !== tl) kick();
+  }
+  function kick(){ if (!ticking){ ticking = true; requestAnimationFrame(draw); } }
   if (reduce) sec.classList.add("static");
-  else addEventListener("scroll", function(){ if (!ticking){ ticking = true; requestAnimationFrame(draw); } }, { passive:true });
-  addEventListener("resize", draw);
+  else addEventListener("scroll", kick, { passive:true });
+  addEventListener("resize", function(){ cur = null; draw(); });
   draw();
 })();
 
