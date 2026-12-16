@@ -545,7 +545,7 @@ sup{font-size:.32em;vertical-align:top;position:relative;top:.35em;margin-left:.
 .emi:hover{border-color:#fff}
 .emi small{display:block;font-size:.72rem;color:rgba(255,255,255,.65)}
 .emi b{font-weight:500;font-size:1.05rem}
-.cta-row{display:grid;gap:.55rem}
+.cta-row{display:grid;gap:.55rem;margin-top:1.4rem}
 .price-box .btn-dark{background:#fff;color:var(--ink)}
 .price-box .btn-dark:hover{background:#ecece8}
 .price-box .btn-line{border-color:rgba(255,255,255,.35);color:#fff}
