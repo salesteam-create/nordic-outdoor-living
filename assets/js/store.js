@@ -165,7 +165,7 @@ $$(".arrows").forEach(function(a){
   var pin = $(".sage-pin", sec), media = $(".sage-media", sec), art = $(".sage-art", sec), photo = $("img", art), sketch = $(".sage-sketch", sec),
       groups = $$(".sage-sketch g[data-g]", sec), dims = $(".sk-dims", sec), labs = $$(".sk-lab", sec), word = $(".sage-word", sec), top = $(".sage-top", sec),
       shade = $(".sage-shade", sec), ui = $(".pod-ui", sec), card = $(".pod-card", sec), items = $$(".pc-list li", sec), back = $(".pc-back", sec),
-      cta = $(".pod-foot a", sec), dot = $(".pod-dot", sec);
+      foot = $(".pod-foot", sec), cta = $("a", foot), dot = $(".pod-dot", sec);
   var IW = 2000, IH = 857, SK = .905, L = {}, ticking = false, sel = -1, shown = false; // photo pixels; the sketch is drawn at SK of them
   // focus points in photo pixels, and how far to zoom
   var SPOTS = [ { fx:1372, fy:360, s:1.7 }, { fx:733, fy:450, s:1.8 }, { fx:1028, fy:505, s:1.7 }, { fx:1262, fy:620, s:1.7 } ];
@@ -249,7 +249,8 @@ $$(".arrows").forEach(function(a){
     media.style.borderRadius = (8 * (1 - g)).toFixed(1) + "px";
     // 5. feature card and title
     var e = ease(UI[0], UI[1], q), on = e > .5;
-    ui.style.opacity = e.toFixed(3);
+    // fade the card and the title row themselves: an ancestor fading in would switch off the card's backdrop blur until it reached 1
+    card.style.opacity = foot.style.opacity = e.toFixed(3);
     card.style.setProperty("--cy", (20 * (1 - e)).toFixed(1) + "px");
     shade.style.opacity = e.toFixed(3);
     pin.style.background = L.mob && g > 0 ? "rgb(" + [139, 147, 140].map(function(c, i){ return Math.round(mix(c, [24, 24, 22][i], g)); }).join(",") + ")" : "";
