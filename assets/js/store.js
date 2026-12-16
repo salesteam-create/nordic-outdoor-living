@@ -90,7 +90,7 @@ if ($("#featCards")){
 $("#featCards").innerHTML = FEATURES.map(function(f, i){
   return '<article class="fcard' + (f.dark ? " dark" : "") + '"><div class="fc-top"><p class="eyebrow">' + f.k + '</p><h3>' + f.t + '</h3></div>' +
     '<img src="' + f.img + '" alt="" loading="lazy">' +
-    '<button type="button" class="fc-more" aria-expanded="false" aria-controls="fd' + i + '">' + ICO("i-plus") + '<span class="sr-only">More about ' + f.k + '</span></button>' +
+    '<button type="button" class="fc-more" aria-expanded="false" aria-controls="fd' + i + '"><span class="sr-only">More about ' + f.k + '</span></button>' +
     '<div class="fc-detail" id="fd' + i + '"><p class="eyebrow">' + f.k + '</p><h3>' + f.t + '</h3><p>' + f.d + '</p></div></article>';
 }).join("");
 $("#featCards").addEventListener("click", function(e){
