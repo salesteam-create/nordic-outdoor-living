@@ -643,15 +643,11 @@ function activeSec(){
   var a = links[on]; if (a && a.scrollIntoView && innerWidth < 760) a.parentNode.scrollTo({ left: a.offsetLeft - 16 });
 }
 
-/* ---------- Mini buy box: after the hero, hidden while the buy box or footer is on screen ---------- */
-var mini = $("#mini"), miniLink = $("a", mini), hero = $(".hero"), zones = $$("[data-buyzone]"), seq = $("#opens"), pod = $("#pod"), foot = $(".ft");
-function inView(el){ var r = el.getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0; }
+/* ---------- Mini buy box: appears once the POD showcase has scrolled by (the buy box on the product page), then stays ---------- */
+var mini = $("#mini"), miniLink = $("a", mini), anchor = $("#pod") || $("#buy");
 function onScroll(){
   $("#hd").classList.toggle("solid", scrollY > 10);
-  var past = hero ? hero.getBoundingClientRect().bottom < 0 : scrollY > innerHeight * .6;
-  var inSeq = seq && (function(r){ return r.top < innerHeight * .5 && r.bottom > innerHeight * .5; })(seq.getBoundingClientRect());
-  var inPod = pod && (function(r){ return r.top < innerHeight * .5 && r.bottom > innerHeight * .5; })(pod.getBoundingClientRect());
-  var show = past && !zones.some(inView) && !inSeq && !inPod && foot.getBoundingClientRect().top > innerHeight;
+  var show = anchor ? anchor.getBoundingClientRect().bottom < innerHeight * .5 : scrollY > innerHeight;
   mini.classList.toggle("show", show); mini.setAttribute("aria-hidden", String(!show)); miniLink.tabIndex = show ? 0 : -1;
   activeSec();
 }
