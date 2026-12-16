@@ -165,7 +165,7 @@ $$(".arrows").forEach(function(a){
   var pin = $(".sage-pin", sec), media = $(".sage-media", sec), art = $(".sage-art", sec), photo = $("img", art), sketch = $(".sage-sketch", sec),
       groups = $$(".sage-sketch g[data-g]", sec), dims = $(".sk-dims", sec), labs = $$(".sk-lab", sec), word = $(".sage-word", sec), top = $(".sage-top", sec),
       shade = $(".sage-shade", sec), ui = $(".pod-ui", sec), card = $(".pod-card", sec), items = $$(".pc-list li", sec), back = $(".pc-back", sec),
-      cta = $(".pod-foot a", sec), line = $(".pod-line", sec), dot = $(".pod-dot", sec);
+      cta = $(".pod-foot a", sec), dot = $(".pod-dot", sec);
   var IW = 2000, IH = 857, SK = .905, L = {}, ticking = false, sel = -1, shown = false; // photo pixels; the sketch is drawn at SK of them
   // focus points in photo pixels, and how far to zoom
   var SPOTS = [ { fx:1372, fy:360, s:1.7 }, { fx:733, fy:450, s:1.8 }, { fx:1028, fy:505, s:1.7 }, { fx:1262, fy:620, s:1.7 } ];
@@ -268,20 +268,13 @@ $$(".arrows").forEach(function(a){
     art.style.width = aw.toFixed(1) + "px"; art.style.height = ah.toFixed(1) + "px";
     art.style.transform = "translate(" + tx.toFixed(1) + "px," + ty.toFixed(1) + "px) scale(" + cam.s.toFixed(4) + ")";
     sketch.style.strokeWidth = (1.5 * IW / (aw * cam.s * SK)).toFixed(3); // a steady 1.5 px line at any size
-    // marker on the chosen feature, with a line from its row on the card (desktop)
+    // marker on the chosen feature
     var vis = sel >= 0 ? clamp(((cam.k == null ? 1 : cam.k) - .55) / .45) : 0;
     if (sel >= 0){
       var sp = SPOTS[sel], px = ax + tx + cam.s * sp.fx * k, py = ay + ty + cam.s * sp.fy * k;
       dot.style.left = px.toFixed(1) + "px"; dot.style.top = py.toFixed(1) + "px";
-      if (!L.mob){
-        var b = $("button", items[sel]).getBoundingClientRect(), pr = pin.getBoundingClientRect(), cr = card.getBoundingClientRect();
-        var x1 = cr.right - pr.left + 14, y1 = b.top + b.height / 2 - pr.top, dx = px - x1, dy = py - y1, len = Math.max(0, Math.sqrt(dx * dx + dy * dy) - 10);
-        line.style.left = x1.toFixed(1) + "px"; line.style.top = y1.toFixed(1) + "px";
-        line.style.width = (len * vis).toFixed(1) + "px"; line.style.transform = "rotate(" + Math.atan2(dy, dx) + "rad)";
-      }
     }
     dot.style.opacity = vis.toFixed(3);
-    line.style.opacity = L.mob ? 0 : vis.toFixed(3);
   }
   if (reduce) sec.classList.add("static");
   else addEventListener("scroll", function(){ if (!ticking){ ticking = true; requestAnimationFrame(update); } }, { passive:true });
