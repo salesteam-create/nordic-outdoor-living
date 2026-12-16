@@ -21,7 +21,7 @@ var P = {
     { id:"tv",     name:"TV bracket", price:149, desc:"Mount a TV inside the canopy. Assembled onsite." }
   ],
   included: ["Shell with lift-up roof on gas struts", "Sink cabinet with black faucet, plumbing kit and grey water tank",
-    "BBQ cabinet with two drawers", "Your choice of cooking appliance", "Glass-door fridge, 110 V", "Countertop over the fridge", "20 ft power cord and gas extension hose"],
+    "BBQ cabinet with two drawers", "Stainless BBQ, propane or natural gas", "Glass-door fridge, 110 V", "Countertop over the fridge", "20 ft power cord and gas extension hose"],
   utilities: [
     ["Power", "110 V, 20 A. 20 ft black extension cord included"],
     ["Gas", "Propane with ball valve, or natural gas. Extension hose included"],
@@ -43,17 +43,14 @@ var P = {
 var FEATURES = [
   { k:"Lift-up roof", t:"Opens into a canopy", img:"assets/frames/29.webp", dark:true, d:"The roof swings up on gas struts by hand and becomes a canopy over the whole counter. Shade at lunch, shelter in a shower." },
   { k:"Sink cabinet", t:"Running water, outside", img:"assets/parts/sink-cabinet.jpg", d:"Stainless sink with a black faucet. The plumbing kit and grey water tank hide behind two doors." },
-  { k:"Built-in grill", t:"A proper BBQ, not a cart", img:"assets/parts/bbq.jpg", d:"Stainless BBQ on propane or natural gas, set into a vented cabinet. Swap it for a griddle, pizza oven or smoker." },
+  { k:"Built-in grill", t:"A proper BBQ, not a cart", img:"assets/parts/bbq.jpg", d:"Stainless BBQ on propane or natural gas, set into a vented cabinet." },
   { k:"Glass-door fridge", t:"Drinks within reach", img:"assets/parts/fridge.jpg", d:"Stainless with tempered glass and adjustable shelves. Runs on the same 110 V circuit as everything else." },
   { k:"BBQ cabinet", t:"Two deep drawers", img:"assets/parts/bbq-cabinet.jpg", d:"Tools, trays and fuel live right under the grill, so nothing goes back and forth to the house." },
-  { k:"Four ways to cook", t:"Pick your appliance", img:"assets/parts/pizza-oven.jpg", d:"BBQ as standard, or a griddle, pizza oven or pellet smoker for the difference in price." },
   { k:"Closed", t:"Tidy when you're done", img:"assets/frames/00.webp", dark:true, d:"Close the roof and the kitchen disappears into one clean, weather-tight shape. No covers to wrestle with." }
 ];
 var DETAILS = [
   { img:"assets/photos/life-1.jpg", t:"Warm light on the counter after dark" },
-  { img:"assets/parts/griddle.jpg", t:"Griddle for breakfasts, smash burgers and stir-fries" },
   { img:"assets/photos/build.jpg", t:"Sits naturally on a patio, deck or lawn edge" },
-  { img:"assets/parts/smoker.jpg", t:"Pellet smoker with digital temperature control" },
   { img:"assets/photos/life-2.jpg", t:"The roof doubles as shelter from sun and showers" },
   { img:"assets/frames/14.webp", t:"Gas struts hold the roof at any height on the way up", dark:true }
 ];
@@ -301,7 +298,7 @@ function renderIncluded(){
     { img:"assets/frames/00.webp", dark:true, t:"Shell with lift-up roof", d:"Black frame, white or grey panels. The roof lifts by hand on gas struts." },
     { img:"assets/parts/sink-cabinet.jpg", t:"Sink cabinet", d:"Stainless sink, black faucet, plumbing kit and grey water tank." },
     { img:"assets/parts/bbq-cabinet.jpg", t:"BBQ cabinet", d:"Vented cooking slot with two deep drawers underneath." },
-    { img:ck.img, t:ck.full, d:ck.delta ? "Your choice, +" + money(ck.delta) + " over the BBQ." : "Standard. Swap for a griddle, pizza oven or smoker." },
+    { img:ck.img, t:ck.full, d:"Propane or natural gas, set into a vented cabinet." },
     { img:"assets/parts/fridge.jpg", t:"Glass-door fridge", d:"Stainless, tempered glass, adjustable shelves. 110 V." }
   ];
   g.innerHTML = items.map(function(it){
