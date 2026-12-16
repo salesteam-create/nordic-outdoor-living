@@ -6,7 +6,7 @@
 /* ---------- Product data ---------- */
 var P = {
   name: "NOL Outdoor Kitchen POD",
-  price: 9900, monthly: 249, deposit: 500,
+  price: 12300,
   shades: [ { id:"white", name:"White", hex:"#ECE7DF" }, { id:"grey", name:"Grey", hex:"#56595C" } ],
   finish: [ { id:"faces", name:"Cabinet faces", def:"white" }, { id:"exterior", name:"Exterior panels", def:"grey" }, { id:"interior", name:"Interior panels", def:"grey" } ],
   cooking: [
@@ -58,7 +58,7 @@ var DETAILS = [
   { img:"assets/frames/14.webp", t:"Gas struts hold the roof at any height on the way up", dark:true }
 ];
 var STEPS = [
-  { n:"01", k:"Reserve", t:"Hold your POD", img:"assets/pods/good.jpg", d:"Choose your finish and cooking appliance, then reserve with a $500 deposit that counts toward your price." },
+  { n:"01", k:"Order", t:"Place your order", img:"assets/pods/good.jpg", d:"Choose your finish and place your order. We confirm your delivery window and send what you need to prepare." },
   { n:"02", k:"Plan", t:"Check your space", img:"assets/video/hero-poster.jpg", d:"We send a spec sheet, an HOA approval pack and a utilities checklist for your plumber and electrician." },
   { n:"03", k:"Deliver", t:"Flat-packed to your driveway", img:"assets/photos/build.jpg", d:"It arrives on one pallet about 10 ft long and 30 in wide, with the appliances boxed separately." },
   { n:"04", k:"Cook", t:"Connect and light it up", img:"assets/photos/life-3.jpg", d:"Power, gas and water connect at one rear panel. Lift the roof and dinner's outside." }
@@ -84,8 +84,6 @@ function stickH(){ var sn = $("#subnav"); return $("#hd").offsetHeight + (sn ? s
 var ICO = function(id){ return '<svg class="ico"><use href="#' + id + '"/></svg>'; };
 
 $$("[data-price]").forEach(function(el){ el.textContent = money(P.price); });
-$$("[data-monthly]").forEach(function(el){ el.textContent = money(P.monthly); });
-$$("[data-deposit]").forEach(function(el){ el.textContent = money(P.deposit); });
 
 /* ---------- Card rails ---------- */
 if ($("#featCards")){
@@ -389,7 +387,7 @@ renderOptions();
 $("#included").innerHTML = P.included.map(function(t){ return "<li>" + ICO("i-check") + t + "</li>"; }).join("");
 $("#utilAcc").innerHTML = kv(P.utilities);
 $("#reserveBtn").addEventListener("click", function(){
-  $("#reserveMsg").textContent = "Prototype: this opens Shopify checkout for the " + money(P.deposit) + " deposit on this setup.";
+  $("#reserveMsg").textContent = "Prototype: this opens Shopify checkout for this setup.";
   track("begin_checkout", { value: st.total, cook: st.cook, fuel: st.fuel, faces: st.faces, exterior: st.exterior, interior: st.interior, addons: Object.keys(st.addons).join(",") });
 });
 }
