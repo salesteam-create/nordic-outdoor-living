@@ -611,10 +611,16 @@ sup{font-size:.32em;vertical-align:top;position:relative;top:.35em;margin-left:.
 .xp-svg .xpipes text,.xp-svg .xcall text{font-family:var(--sans);font-weight:500;font-size:calc(var(--u,.3px) * 13);fill:var(--ink);letter-spacing:.01em}
 .xp-svg .xcall path{fill:none;stroke:var(--muted);stroke-width:calc(var(--u,.4px) * .7)}
 .xp-svg .xcall circle{fill:var(--ink)}
+.xp-svg .xdims path{fill:none;stroke:var(--green-2);stroke-width:calc(var(--u,.4px) * 1);stroke-linecap:round}
+.xp-svg .xdims .xext{stroke:var(--muted);stroke-width:calc(var(--u,.4px) * .6);stroke-dasharray:calc(var(--u,.4px) * 3) calc(var(--u,.4px) * 3)}
+.xp-svg .xdims text{font-family:var(--sans);font-weight:500;font-size:calc(var(--u,.3px) * 13);fill:var(--ink);letter-spacing:.01em}
+/* tighter around the specs: copy starts near the top of the pinned frame instead of floating in the middle */
+@media (min-width:861px){.xp-pin{align-items:flex-start;padding:clamp(1.5rem,4vh,2.5rem) 0}.xp-grid{align-items:start}.xp-copy{padding-top:clamp(1rem,4vh,3rem)}.xp-fig{height:calc(100svh - var(--stick,60px) - clamp(3rem,8vh,5rem))}}
+#delivery{padding-bottom:clamp(2.5rem,5vw,4rem)}
 .xp.static{height:auto}
 .xp.static .xp-pin{position:relative;top:0;height:auto;padding:clamp(4rem,8vw,6rem) 0}
 .xp.static .xp-fig{height:auto;aspect-ratio:3/2}
-.spec-table{padding-top:clamp(2rem,4vw,3rem)}
+.spec-table{padding-top:clamp(.5rem,1.5vw,1.25rem)}
 .spec-cols{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:clamp(1.5rem,3vw,3rem)}
 .spec-cols h3{font-size:1.3rem}
 .spec-cols .kv{column-count:2;column-gap:3rem;display:block}
@@ -630,7 +636,8 @@ sup{font-size:.32em;vertical-align:top;position:relative;top:.35em;margin-left:.
   .xp-steps li span{display:none}
   .xp-steps li b{font-size:.78rem;line-height:1.25}
   .xp-bar{display:none}
-  .xp-fig{order:-1;height:46svh}
+  .xp-pin{align-items:flex-start;padding-top:.5rem}
+  .xp-fig{order:-1;height:40svh}
   .spec-cols{grid-template-columns:minmax(0,1fr)}
   .xp-svg .xcall,.xp-svg .xpipes text{display:none}
   .spec-cols .kv{column-count:1}

@@ -495,6 +495,13 @@ $("#reserveBtn").addEventListener("click", function(){
     { part:"fridge", p:[114, 20, 30], t:"Glass-door fridge", side:1 },
     { part:"bbqCab", p:[44, 8, 8], t:"Two-drawer cabinet", side:-1 }
   ];
+  /* overall sizes, drawn once the outline is complete (rear view: back, right side and top face the camera).
+     Each: the measured line, two extension lines from the POD to it, the label and where it sits in screen px. */
+  var DIMS = [
+    { a:[0, 60, 0], b:[120, 60, 0], ext:[[[0, 46, 0], [0, 64, 0]], [[120, 46, 0], [120, 64, 0]]], t:"10 ft wide", dx:0, dy:18, anchor:"middle" },
+    { a:[-16, 44, 0], b:[-16, 44, 88], ext:[[[-4, 44, 0], [-20, 44, 0]], [[-4, 44, 88], [-20, 44, 88]]], t:"7.5 ft high", dx:12, dy:4, anchor:"start" },
+    { a:[138, -14, 0], b:[138, 44, 0], ext:[[[124, -14, 0], [142, -14, 0]], [[124, 44, 0], [142, 44, 0]]], t:"4 ft deep", dx:-12, dy:4, anchor:"end" }
+  ];
   var BY = {}; PARTS.forEach(function(pt){ BY[pt.id] = pt; });
 
   var cam, rv, uv;
@@ -525,7 +532,7 @@ $("#reserveBtn").addEventListener("click", function(){
   function addOff(p, part, ex){ var o = BY[part].off; return [p[0] + o[0] * ex, p[1] + o[1] * ex, p[2] + o[2] * ex]; }
 
   function state(p){
-    return { draw:ease(0, .2, p), panel:ease(.2, .3, p) - ease(.42, .5, p), th:mix(150, 32, ease(.42, .6, p)) * R, ex:ease(.62, .86, p), call:ease(.84, .92, p) };
+    return { draw:ease(0, .17, p), dim:ease(.15, .21, p) - ease(.28, .31, p), panel:ease(.3, .38, p) - ease(.46, .52, p), th:mix(150, 32, ease(.5, .64, p)) * R, ex:ease(.66, .88, p), call:ease(.86, .94, p) };
   }
   /* paint order: if two boxes are apart along some axis, the one on the far side from the camera goes first.
      Comparing centres alone fails for long parts (the back wall would cover the cabinets in front of it). */
@@ -571,6 +578,20 @@ $("#reserveBtn").addEventListener("click", function(){
         out.push('<path class="' + cls + '" style="opacity:' + o + '" d="' + path + '"/>');
       });
     });
+    // overall sizes
+    if (s.dim > .01){
+      var u = 1 / FIT, gd = '<g class="xdims" style="opacity:' + Math.min(1, s.dim * 1.5).toFixed(3) + '">';
+      DIMS.forEach(function(m, k){
+        var len = clamp(s.dim * 1.5 - k * .15), A = P(m.a), B = P(m.b), Bx = [A[0] + (B[0] - A[0]) * len, A[1] + (B[1] - A[1]) * len];
+        m.ext.forEach(function(e){ gd += '<path class="xext" d="M' + pt(e[0]) + "L" + pt(e[1]) + '"/>'; });
+        gd += '<path d="M' + A[0].toFixed(2) + " " + A[1].toFixed(2) + "L" + Bx[0].toFixed(2) + " " + Bx[1].toFixed(2) + '"/>';
+        // end ticks, angled across the line
+        [A, B].forEach(function(q, e){ if (e && len < 1) return; gd += '<path d="M' + (q[0] - 4 * u).toFixed(2) + " " + (q[1] + 4 * u).toFixed(2) + "L" + (q[0] + 4 * u).toFixed(2) + " " + (q[1] - 4 * u).toFixed(2) + '"/>'; });
+        var mid = P([(m.a[0] + m.b[0]) / 2, (m.a[1] + m.b[1]) / 2, (m.a[2] + m.b[2]) / 2]);
+        gd += '<text x="' + (mid[0] + m.dx * u).toFixed(2) + '" y="' + (mid[1] + m.dy * u).toFixed(2) + '" text-anchor="' + m.anchor + '" style="opacity:' + clamp(len * 2 - 1).toFixed(3) + '">' + m.t + "</text>";
+      });
+      out.push(gd + "</g>");
+    }
     // rear connections
     if (s.panel > .01){
       var g = '<g class="xpipes" style="opacity:' + s.panel.toFixed(3) + '">';
@@ -600,6 +621,14 @@ $("#reserveBtn").addEventListener("click", function(){
     var box0 = [mnx, mny, mxx, mxy];
     PIPES.forEach(function(q){ var c = P(addOff([q.lx, q.ld, 0], "wall", s.ex)); add([c[0] - 9, c[1]]); add([c[0] + 9, c[1] + q.ty + 2]); });
     var t = clamp(s.panel * 3), bx = [mix(box0[0], mnx, t), mix(box0[1], mny, t), mix(box0[2], mxx, t), mix(box0[3], mxy, t)];
+    // make room for the size lines and their labels while they show
+    var td = clamp(s.dim * 3);
+    if (td > 0){
+      var dm = box0.slice();
+      DIMS.forEach(function(m){ [m.a, m.b].concat(m.ext.map(function(e){ return e[1]; })).forEach(function(q){ var v = P(q); dm[0] = Math.min(dm[0], v[0]); dm[1] = Math.min(dm[1], v[1]); dm[2] = Math.max(dm[2], v[0]); dm[3] = Math.max(dm[3], v[1] + 10); }); });
+      var nar = innerWidth < 860; dm[0] -= nar ? 46 : 18; dm[2] += nar ? 52 : 20; // label room either side (labels keep their screen size, so phones need more)
+      bx = [Math.min(bx[0], mix(box0[0], dm[0], td)), Math.min(bx[1], mix(box0[1], dm[1], td)), Math.max(bx[2], mix(box0[2], dm[2], td)), Math.max(bx[3], mix(box0[3], dm[3], td))];
+    }
     var W = svg.clientWidth || 800, H = svg.clientHeight || 600, mob = innerWidth < 860;
     var padX = mob ? 8 : mix(40, 170, s.call), padY = mob ? 12 : 48, gw = bx[2] - bx[0], gh = bx[3] - bx[1];
     var f = Math.min((W - 2 * padX) / gw, (H - 2 * padY) / gh);
@@ -637,11 +666,14 @@ $("#reserveBtn").addEventListener("click", function(){
   function draw(){
     ticking = false;
     var p = sec.classList.contains("static") ? 1 : progress(), s = state(p);
+    // start sketching while the section scrolls into view, so the frame is never empty
+    var r = sec.getBoundingClientRect(), lead = clamp((innerHeight - r.top) / Math.max(1, innerHeight - stickH()));
+    s.draw = Math.max(s.draw, lead * .7);
     // one screen pixel in drawing units, so line weights stay crisp at any size
     frame(s);
     svg.innerHTML = build(s).join("") + callouts(s);
     bar.style.transform = "scaleX(" + p.toFixed(4) + ")";
-    var k = p < .2 ? 0 : p < .42 ? 1 : 2;
+    var k = p < .3 ? 0 : p < .5 ? 1 : 2;
     steps.forEach(function(li, j){ li.classList.toggle("on", j === k); });
   }
   if (reduce) sec.classList.add("static");
