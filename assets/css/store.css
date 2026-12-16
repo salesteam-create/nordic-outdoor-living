@@ -53,8 +53,10 @@ sup{font-size:.32em;vertical-align:top;position:relative;top:.35em;margin-left:.
 .link{display:inline-flex;align-items:center;gap:2.5rem;margin-top:2rem;padding-bottom:.45rem;border-bottom:1px solid currentColor;font-size:.84rem;font-weight:500}
 .link .ico{width:15px;height:15px;transition:transform .4s var(--ease)}
 .link:hover .ico{transform:translateX(4px)}
-.logo,.mk{display:inline-block;background:currentColor;-webkit-mask:url(../brand/nol-logo.png) no-repeat center/contain;mask:url(../brand/nol-logo.png) no-repeat center/contain;aspect-ratio:1090/428}
-.mk{-webkit-mask-image:url(../brand/nol-mark.png);mask-image:url(../brand/nol-mark.png);aspect-ratio:524/394}
+/* brand: one-colour SVGs used as masks, so the logo takes the text colour wherever it sits */
+.logo,.mk,.lockup{display:inline-block;background:currentColor;-webkit-mask:url(../brand/nol-wordmark.svg) no-repeat center/contain;mask:url(../brand/nol-wordmark.svg) no-repeat center/contain;aspect-ratio:458/119}
+.lockup{-webkit-mask-image:url(../brand/nol-lockup.svg);mask-image:url(../brand/nol-lockup.svg);aspect-ratio:458/163}
+.mk{-webkit-mask-image:url(../brand/nol-n.svg);mask-image:url(../brand/nol-n.svg);aspect-ratio:140.4/119}
 .chip{display:inline-flex;align-items:center;gap:.5rem;font-size:.8rem;font-weight:500}
 .chip i{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--ink);color:#fff;font-style:normal;font-size:.6rem}
 
@@ -62,7 +64,7 @@ sup{font-size:.32em;vertical-align:top;position:relative;top:.35em;margin-left:.
 .hd{position:sticky;top:0;z-index:50;background:rgba(243,243,240,.88);-webkit-backdrop-filter:saturate(1.4) blur(16px);backdrop-filter:saturate(1.4) blur(16px)}
 .hd-in{height:var(--hd);display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:2rem;padding:0 calc(var(--gut) + .6rem)}
 .mark{display:inline-flex;align-items:center;color:var(--ink)}
-.mark .logo{height:32px}
+.mark .logo{height:22px}
 .hd-nav{display:flex;gap:1.6rem;font-size:.82rem}
 .hd-nav a{color:var(--ink-2);transition:color .3s}
 .hd-nav a:hover{color:var(--ink)}
