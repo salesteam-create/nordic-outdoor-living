@@ -55,10 +55,10 @@ var DETAILS = [
   { img:"assets/frames/14.webp", t:"Gas struts hold the roof at any height on the way up", dark:true }
 ];
 var STEPS = [
-  { n:"01", k:"Order", t:"Place your order", img:"assets/pods/good.jpg", d:"Choose your finish and place your order. We confirm your delivery window and send what you need to prepare." },
-  { n:"02", k:"Plan", t:"Check your space", img:"assets/video/hero-poster.jpg", d:"We send a spec sheet, an HOA approval pack and a utilities checklist for your plumber and electrician." },
+  { n:"01", k:"Order now", t:"Place your order", img:"assets/pods/good.jpg", d:"Choose your finish and fuel, then place your order online. Questions first? Our team is one message away." },
+  { n:"02", k:"Order confirmation", t:"We confirm the details", img:"assets/video/hero-poster.jpg", d:"We confirm your order and delivery window, and send a spec sheet, HOA pack and utilities checklist for your trades." },
   { n:"03", k:"Deliver", t:"Flat-packed to your driveway", img:"assets/photos/build.jpg", d:"It arrives on one pallet about 10 ft long and 30 in wide, with the appliances boxed separately." },
-  { n:"04", k:"Cook", t:"Connect and light it up", img:"assets/photos/life-3.jpg", d:"Power, gas and water connect at one rear panel. Lift the roof and dinner's outside." }
+  { n:"04", k:"Cook", t:"Connect and light it up", img:"assets/photos/life-3.jpg", d:"Power, gas and water connect at one rear panel. Lift the roof, light the grill and dinner's outside." }
 ];
 var MEDIA = [
   { src:"assets/pods/good.jpg", label:"The POD" },
