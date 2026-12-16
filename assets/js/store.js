@@ -669,29 +669,12 @@ document.addEventListener("click", function(e){
 var EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 $("#cbForm").addEventListener("submit", function(e){
   e.preventDefault(); var f = e.target, m = $(".msg", f);
-  if (f.name.value.trim().length < 2 || !EMAIL.test(f.email.value) || f.message.value.trim().length < 3){ m.textContent = "Please add your name, an email address and a short message."; return; }
+  var bad = { name: f.name.value.trim().length < 2, email: !EMAIL.test(f.email.value.trim()), message: f.message.value.trim().length < 3 };
+  Object.keys(bad).forEach(function(k){ f[k].closest(".fld").classList.toggle("bad", bad[k]); f[k].setAttribute("aria-invalid", String(bad[k])); });
+  if (bad.name || bad.email || bad.message){ m.textContent = "Please add your name, a valid email and a short message."; (bad.name ? f.name : bad.email ? f.email : f.message).focus(); return; }
   m.textContent = "Thank you. We'll reply within one business day."; $("button", f).disabled = true; track("generate_lead", { form:"contact" });
 });
-// the name and email blanks grow with what you type, so the sentence reads as one paragraph
-(function(){
-  var cv = document.createElement("canvas").getContext("2d");
-  $$(".blank input").forEach(function(inp){
-    function fit(){
-      var cs = getComputedStyle(inp); cv.font = cs.fontWeight + " " + cs.fontSize + " " + cs.fontFamily;
-      var t = inp.value || inp.placeholder, w = cv.measureText(t).width + t.length * (parseFloat(cs.letterSpacing) || 0);
-      var max = inp.closest(".cb-sentence").clientWidth;
-      inp.style.width = Math.min(Math.ceil(w + 1), max) + "px";
-    }
-    inp.addEventListener("input", fit); addEventListener("resize", fit);
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit); fit();
-  });
-})();
-// the question is typed straight into the sentence; a hidden field carries it for the form
-$$(".blank-msg").forEach(function(ed){
-  var hid = ed.nextElementSibling;
-  ed.addEventListener("input", function(){ if (!ed.textContent.trim()) ed.textContent = ""; hid.value = ed.textContent.trim(); });
-  ed.addEventListener("keydown", function(e){ if (e.key === "Enter" && !e.shiftKey){ e.preventDefault(); ed.closest("form").requestSubmit(); } });
-});
+$$("#cbForm input, #cbForm textarea").forEach(function(el){ el.addEventListener("input", function(){ el.closest(".fld").classList.remove("bad"); el.removeAttribute("aria-invalid"); }); });
 $("#newsForm").addEventListener("submit", function(e){
   e.preventDefault(); var m = $(".msg", e.target);
   if (!EMAIL.test($("#newsEmail").value)){ m.textContent = "Enter an email like name@example.com."; return; }

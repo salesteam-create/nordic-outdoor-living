@@ -397,15 +397,18 @@ sup{font-size:.32em;vertical-align:top;position:relative;top:.35em;margin-left:.
 .cb-main{padding:clamp(2rem,5vw,4.5rem);display:flex;flex-direction:column;justify-content:center}
 .cb .eyebrow{color:rgba(255,255,255,.65)}
 .cb h2{margin-top:.7rem;max-width:16ch;font-size:clamp(2rem,3.4vw,3.1rem)}
-.cb-sentence{margin:clamp(1.8rem,3.5vw,2.8rem) 0 0;font-size:clamp(1.3rem,2.2vw,1.9rem);line-height:1.75;letter-spacing:-.02em;color:rgba(255,255,255,.9);max-width:30em}
-.blank{display:inline-block;vertical-align:baseline;max-width:100%}
-.blank input,.blank textarea{font:inherit;letter-spacing:inherit;color:inherit;background:transparent;border:0;padding:0;outline:none;width:6em;max-width:100%;caret-color:#d9e6a8}
-.blank-msg{outline:none;caret-color:#d9e6a8;color:inherit;white-space:pre-wrap;word-break:break-word;padding-right:.1em}
-.blank-msg:empty::before{content:attr(data-ph);color:rgba(255,255,255,.38);pointer-events:none}
-.blank-msg:focus:empty::before{color:rgba(255,255,255,.22)}
-.blank textarea{width:100%;resize:none;overflow:hidden;line-height:inherit;vertical-align:top;display:block}
-.blank input::placeholder,.blank textarea::placeholder{color:rgba(255,255,255,.38)}
-.blank input:focus::placeholder,.blank textarea:focus::placeholder{color:rgba(255,255,255,.22)}
+.cb-lede{margin-top:1rem;font-size:.98rem;line-height:1.55;color:rgba(255,255,255,.72);max-width:46ch}
+.cb-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem 1.1rem;margin-top:clamp(1.6rem,3vw,2.4rem)}
+.fld{display:grid;gap:.45rem}
+.fld.full{grid-column:1/-1}
+.fld > span{font-size:.8rem;font-weight:500;color:rgba(255,255,255,.8)}
+.fld em{font-style:normal;font-weight:400;color:rgba(255,255,255,.5)}
+.fld input,.fld textarea{width:100%;font:400 .98rem/1.4 var(--sans);color:#fff;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:.85rem 1rem;outline:none;transition:border-color .25s,background-color .25s,box-shadow .25s}
+.fld textarea{resize:vertical;min-height:120px}
+.fld input::placeholder,.fld textarea::placeholder{color:rgba(255,255,255,.35)}
+.fld input:hover,.fld textarea:hover{border-color:rgba(255,255,255,.3)}
+.fld input:focus,.fld textarea:focus{border-color:#d9e6a8;background:rgba(255,255,255,.1);box-shadow:0 0 0 3px rgba(217,230,168,.18)}
+.fld.bad input,.fld.bad textarea{border-color:#f0b4a4}
 .cb-foot{display:flex;flex-wrap:wrap;align-items:center;gap:1rem 1.6rem;margin-top:clamp(1.8rem,3.5vw,2.6rem)}
 .cb-send{display:inline-flex;align-items:center;gap:.6rem;height:52px;padding:0 1.6rem;border:0;border-radius:999px;background:#fff;color:var(--ink);font:500 .95rem var(--sans);transition:background-color .3s,gap .3s}
 .cb-send .ico{width:16px;height:16px}
@@ -415,6 +418,7 @@ sup{font-size:.32em;vertical-align:top;position:relative;top:.35em;margin-left:.
 .msg{font-size:.86rem;min-height:1.2em}
 .cb .msg{color:#d9e6a8;margin-top:1rem}
 @media (max-width:860px){.cb-card{grid-template-columns:minmax(0,1fr);min-height:0}.cb-photo{aspect-ratio:16/10}}
+@media (max-width:560px){.cb-grid{grid-template-columns:minmax(0,1fr)}}
 
 /* Footer */
 .ft{padding:clamp(4rem,8vw,7rem) 0 1.5rem;overflow:hidden}

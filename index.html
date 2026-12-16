@@ -360,13 +360,15 @@
     <div class="cb-main">
       <p class="eyebrow">Contact us</p>
       <h2 id="h-cb">Let's talk about your garden.</h2>
-      <!-- the form reads as a sentence: fill in the blanks -->
+      <p class="cb-lede">Questions about space, utilities or delivery? Send us a note and we'll get back to you within one business day.</p>
       <form class="cb-form" id="cbForm" novalidate>
-        <p class="cb-sentence">
-          Hi, I'm <label class="blank"><span class="sr-only">Your name</span><input name="name" autocomplete="name" placeholder="your name" required></label>.
-          You can reach me at <label class="blank wide"><span class="sr-only">Your email</span><input name="email" type="email" autocomplete="email" placeholder="your email" required></label>.
-          I'd like to know <span class="blank-msg" contenteditable="plaintext-only" role="textbox" aria-multiline="true" aria-label="Your question" data-ph="what's on your mind"></span><input type="hidden" name="message">
-        </p>
+        <div class="cb-grid">
+          <label class="fld"><span>Name</span><input name="name" autocomplete="name" placeholder="Jane Doe" required></label>
+          <label class="fld"><span>Email</span><input name="email" type="email" autocomplete="email" placeholder="jane@example.com" required></label>
+          <label class="fld"><span>Phone <em>(optional)</em></span><input name="phone" type="tel" autocomplete="tel" placeholder="(555) 123 4567"></label>
+          <label class="fld"><span>ZIP code <em>(optional)</em></span><input name="zip" inputmode="numeric" autocomplete="postal-code" placeholder="90210"></label>
+          <label class="fld full"><span>Message</span><textarea name="message" rows="4" placeholder="Tell us about your garden and what you'd like to know." required></textarea></label>
+        </div>
         <div class="cb-foot">
           <button class="cb-send" type="submit">Send message <svg class="ico"><use href="#i-arrow"/></svg></button>
           <p class="cb-note">We reply within one business day.</p>
