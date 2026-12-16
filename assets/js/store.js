@@ -170,6 +170,7 @@ $$(".arrows").forEach(function(a){
   // focus points in photo pixels, and how far to zoom
   var SPOTS = [ { fx:1372, fy:360, s:1.7 }, { fx:733, fy:450, s:1.8 }, { fx:1028, fy:505, s:1.7 }, { fx:1262, fy:620, s:1.7 } ];
   var OV = { fx:IW / 2, fy:IH / 2, s:1, ov:1 }, cam = OV, anim = null;
+  var END = .68; // the timeline's last step (.64) lands at 94% of the pinned scroll
   var DRAW = [ [.04, .12], [.08, .16], [.12, .2], [.17, .24] ], LAB = .24, PHOTO = [.33, .41], GROW = [.41, .55], UI = [.57, .64];
   function clamp(v){ return v < 0 ? 0 : v > 1 ? 1 : v; }
   function ease(a, b, p){ var t = clamp((p - a) / (b - a)); return t * t * (3 - 2 * t); }
@@ -223,7 +224,7 @@ $$(".arrows").forEach(function(a){
   addEventListener("keydown", function(e){ if (e.key === "Escape" && sel >= 0) pick(sel); });
   function update(){
     ticking = false;
-    var stat = sec.classList.contains("static"), q = stat ? 1 : progress();
+    var stat = sec.classList.contains("static"), q = stat ? 1 : progress() * END; // the timeline below runs to .64, so the card is in place just before the section unpins
     // 1. wordmark sinks before anything is drawn, so the two never overlap
     var w = ease(0, .05, q);
     word.style.transform = "translate(-50%," + (w * L.capH * 1.1).toFixed(1) + "px)";

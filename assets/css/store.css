@@ -135,7 +135,7 @@ sup{font-size:.32em;vertical-align:top;position:relative;top:.35em;margin-left:.
 @media (max-width:760px){.duo-grid,.pair-grid{grid-template-columns:minmax(0,1fr)}}
 
 /* Sage showcase with oversized wordmark */
-.sage{position:relative;margin-top:clamp(5rem,11vw,10rem);height:560vh;background:var(--sage);color:#fff}
+.sage{position:relative;margin-top:clamp(5rem,11vw,10rem);height:415vh;background:var(--sage);color:#fff}
 .sage-pin{position:sticky;top:var(--stick,60px);height:calc(100vh - var(--stick,60px));height:calc(100svh - var(--stick,60px));overflow:hidden;background:var(--sage)}
 .sage-media{position:absolute;z-index:3;left:30%;top:30%;width:40%;height:40%;border-radius:8px;overflow:hidden;transition:box-shadow .6s}
 .sage-media.lit{box-shadow:0 40px 90px -40px rgba(0,0,0,.5)}
