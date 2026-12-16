@@ -251,7 +251,7 @@ $$(".arrows").forEach(function(a){
     // 5. feature card and title
     var e = ease(UI[0], UI[1], q), on = e > .5;
     ui.style.opacity = e.toFixed(3);
-    card.style.transform = "translateY(" + (20 * (1 - e)).toFixed(1) + "px)";
+    card.style.setProperty("--cy", (20 * (1 - e)).toFixed(1) + "px");
     shade.style.opacity = e.toFixed(3);
     pin.style.background = L.mob && g > 0 ? "rgb(" + [139, 147, 140].map(function(c, i){ return Math.round(mix(c, [24, 24, 22][i], g)); }).join(",") + ")" : "";
     if (on !== shown){
@@ -359,12 +359,12 @@ function renderOptions(){
     return '<div class="fin-row" role="radiogroup" aria-label="' + f.name + '"><span class="fin-name">' + f.name + '<small>' + byId(P.shades, st[f.id]).name + '</small></span><div class="sw">' +
       P.shades.map(function(s){ return '<button type="button" role="radio" aria-checked="' + (st[f.id] === s.id) + '" data-k="' + f.id + '" data-v="' + s.id + '" style="--c:' + s.hex + '"><span class="sr-only">' + s.name + '</span></button>'; }).join("") + '</div></div>';
   }).join("");
-  $("#cook").innerHTML = P.cooking.map(function(c){
+  if ($("#cook")) $("#cook").innerHTML = P.cooking.map(function(c){
     return '<button type="button" role="radio" aria-checked="' + (st.cook === c.id) + '" data-k="cook" data-v="' + c.id + '"><img src="' + c.img + '" alt="" loading="lazy"><b>' + c.name + '</b><small>' + (c.delta ? "+" + money(c.delta) : "Included") + '</small></button>';
   }).join("");
-  $("#cookName").textContent = byId(P.cooking, st.cook).full;
+  if ($("#cookName")) $("#cookName").textContent = byId(P.cooking, st.cook).full;
   $("#fuel").innerHTML = P.fuels.map(function(f){ return '<button type="button" role="radio" aria-checked="' + (st.fuel === f.id) + '" data-k="fuel" data-v="' + f.id + '">' + f.name + '</button>'; }).join("");
-  $("#addons").innerHTML = P.addons.map(function(a){
+  if ($("#addons")) $("#addons").innerHTML = P.addons.map(function(a){
     var on = !!st.addons[a.id];
     return '<button type="button" role="checkbox" aria-checked="' + on + '" data-k="addon" data-v="' + a.id + '"><span class="ad-box">' + ICO("i-check") + '</span><span class="ad-t"><b>' + a.name + '</b><small>' + a.desc + '</small></span><span class="ad-p">+' + money(a.price) + '</span></button>';
   }).join("");
