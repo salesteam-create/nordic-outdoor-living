@@ -642,3 +642,5 @@ sup{font-size:.32em;vertical-align:top;position:relative;top:.35em;margin-left:.
   .xp-svg .xcall,.xp-svg .xpipes text{display:none}
   .spec-cols .kv{column-count:1}
 }
+
+[hidden]{display:none!important}
