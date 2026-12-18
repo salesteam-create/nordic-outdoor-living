@@ -727,11 +727,11 @@ function activeSec(){
 }
 
 /* ---------- Mini buy box: appears once the POD showcase has scrolled by (the buy box on the product page), then stays ---------- */
-var mini = $("#mini"), miniLink = $("a", mini), anchor = $("#pod") || $("#buy");
+var mini = $("#mini"), miniLink = mini && $("a", mini), anchor = $("#pod") || $("#buy");
 function onScroll(){
   $("#hd").classList.toggle("solid", scrollY > 10);
   var show = anchor ? anchor.getBoundingClientRect().bottom < innerHeight * .5 : scrollY > innerHeight;
-  mini.classList.toggle("show", show); mini.setAttribute("aria-hidden", String(!show)); miniLink.tabIndex = show ? 0 : -1;
+  if (mini){ mini.classList.toggle("show", show); mini.setAttribute("aria-hidden", String(!show)); miniLink.tabIndex = show ? 0 : -1; }
   activeSec();
 }
 addEventListener("scroll", onScroll, { passive:true }); onScroll();
@@ -746,7 +746,7 @@ document.addEventListener("click", function(e){
 
 /* ---------- Forms ---------- */
 var EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-$("#cbForm").addEventListener("submit", function(e){
+if ($("#cbForm")) $("#cbForm").addEventListener("submit", function(e){
   e.preventDefault(); var f = e.target, m = $(".msg", f);
   var bad = { name: f.name.value.trim().length < 2, email: !EMAIL.test(f.email.value.trim()), message: f.message.value.trim().length < 3 };
   Object.keys(bad).forEach(function(k){ f[k].closest(".fld").classList.toggle("bad", bad[k]); f[k].setAttribute("aria-invalid", String(bad[k])); });
@@ -754,7 +754,7 @@ $("#cbForm").addEventListener("submit", function(e){
   m.textContent = "Thank you. We'll reply within one business day."; $("button", f).disabled = true; track("generate_lead", { form:"contact" });
 });
 $$("#cbForm input, #cbForm textarea").forEach(function(el){ el.addEventListener("input", function(){ el.closest(".fld").classList.remove("bad"); el.removeAttribute("aria-invalid"); }); });
-$("#newsForm").addEventListener("submit", function(e){
+if ($("#newsForm")) $("#newsForm").addEventListener("submit", function(e){
   e.preventDefault(); var m = $(".msg", e.target);
   if (!EMAIL.test($("#newsEmail").value)){ m.textContent = "Enter an email like name@example.com."; return; }
   m.textContent = "You're on the list."; track("newsletter_signup", {});
