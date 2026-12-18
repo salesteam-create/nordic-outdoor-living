@@ -644,3 +644,11 @@ sup{font-size:.32em;vertical-align:top;position:relative;top:.35em;margin-left:.
 }
 
 [hidden]{display:none!important}
+
+/* Back to top */
+.totop{position:fixed;right:clamp(1rem,2vw,1.5rem);bottom:calc(1rem + env(safe-area-inset-bottom,0px));z-index:61;width:46px;height:46px;border-radius:50%;border:0;display:grid;place-items:center;background:rgba(255,255,255,.95);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 14px 34px -14px rgba(0,0,0,.35);color:var(--ink);cursor:pointer;opacity:0;transform:translateY(12px);pointer-events:none;transition:opacity .35s var(--ease),transform .35s var(--ease)}
+.totop.show{opacity:1;transform:none;pointer-events:auto}
+.totop svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.totop:hover{background:#fff}
+.totop:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+@media (max-width:600px){.totop{bottom:calc(5.6rem + env(safe-area-inset-bottom,0px));width:42px;height:42px}}

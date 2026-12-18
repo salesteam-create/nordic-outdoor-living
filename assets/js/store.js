@@ -7,34 +7,35 @@
 var P = {
   name: "NOL Outdoor Kitchen POD",
   price: 12300,
-  shades: [ { id:"white", name:"White", hex:"#ECE7DF" }, { id:"grey", name:"Grey", hex:"#56595C" } ],
-  finish: [ { id:"faces", name:"Cabinet faces", def:"white" }, { id:"exterior", name:"Exterior panels", def:"grey" }, { id:"interior", name:"Interior panels", def:"grey" } ],
+  shades: [ { id:"white", name:"White", hex:"#ECE7DF" }, { id:"gray", name:"Gray", hex:"#56595C" } ],
+  finish: [ { id:"pod", name:"Pod", def:"gray" }, { id:"cabinets", name:"Cabinets", def:"white" } ],
   cooking: [
     { id:"bbq",     name:"BBQ",        full:"Stainless BBQ",        delta:0,   img:"assets/parts/bbq.jpg" },
     { id:"griddle", name:"Griddle",    full:"Stainless griddle",    delta:390, img:"assets/parts/griddle.jpg" },
     { id:"pizza",   name:"Pizza oven", full:"Stainless pizza oven", delta:590, img:"assets/parts/pizza-oven.jpg" },
     { id:"smoker",  name:"Smoker",     full:"Pellet smoker",        delta:790, img:"assets/parts/smoker.jpg" }
   ],
-  fuels: [ { id:"propane", name:"Propane" }, { id:"natural-gas", name:"Natural gas" } ],
+  fuels: [ { id:"propane", name:"Propane" } ],
   addons: [
     { id:"awning", name:"Awning",     price:690, desc:"Extra shade over the counter. Assembled onsite." },
     { id:"tv",     name:"TV bracket", price:149, desc:"Mount a TV inside the canopy. Assembled onsite." }
   ],
-  included: ["Shell with lift-up roof on gas struts", "Sink cabinet with black faucet, plumbing kit and grey water tank",
-    "BBQ cabinet with two drawers", "Stainless BBQ, propane or natural gas", "Glass-door fridge, 110 V", "Countertop over the fridge", "20 ft power cord and gas extension hose"],
+  included: ["Pod with a roof that hinges open on gas struts", "Sink cabinet with stainless sink, faucet, plumbing kit and gray water tank",
+    "BBQ cabinet with doors", "Stainless steel propane BBQ", "Glass-door fridge, 110V", "One countertop", "20 ft power cord and propane extension hose"],
   utilities: [
-    ["Power", "110 V, 20 A. 20 ft black extension cord included"],
-    ["Gas", "Propane with ball valve, or natural gas. Extension hose included"],
+    ["Power", "110V, 20A. 20 ft extension cord included"],
+    ["Gas", "Propane only, with ball valve. Extension hose included"],
     ["Hot and cold water", "1/2 in PEX to the home supply"],
-    ["Grey water", "2 in pipe to the grey water tank or a drain"],
+    ["Gray water", "2 in pipe to the gray water tank or a drain"],
     ["Garden hose (optional)", "Two 1/2 in PEX-to-hose connectors included"]
   ],
   specs: [
     ["Size (approx.)", "10 ft W x 7.5 ft H x 4 ft D"],
     ["Roof", "Lifts by hand on gas struts, closes weather-tight"],
-    ["Countertop", "Covers the fridge"],
-    ["Colours", "Cabinet faces, exterior and interior panels in white or grey"],
-    ["Always black", "Frame, cabinet sides and backs, faucet, handles"],
+    ["Countertop", "One countertop, over the fridge"],
+    ["Colors", "Pod in gray or white. Cabinets in gray or white. Mix them as you like"],
+    ["Materials", "Extruded aluminum pod and cabinets. Stainless steel grill, sink and fridge"],
+    ["Setup", "Install it yourself, or book a recommended installation partner"],
     ["Clearance", "About 3 ft in front to open and cook"],
     ["Shipping", "Flat-packed on a pallet, appliances boxed separately"]
   ]
@@ -42,11 +43,10 @@ var P = {
 
 var FEATURES = [
   { k:"Lift-up roof", t:"Opens into a canopy", img:"assets/frames/29.webp", dark:true, d:"The roof swings up on gas struts by hand and becomes a canopy over the whole counter. Shade at lunch, shelter in a shower." },
-  { k:"Sink cabinet", t:"Running water, outside", img:"assets/parts/sink-cabinet.jpg", d:"Stainless sink with a black faucet. The plumbing kit and grey water tank hide behind two doors." },
-  { k:"Built-in grill", t:"A proper BBQ, not a cart", img:"assets/parts/bbq.jpg", d:"Stainless BBQ on propane or natural gas, set into a vented cabinet." },
-  { k:"Glass-door fridge", t:"Drinks within reach", img:"assets/parts/fridge.jpg", d:"Stainless with tempered glass and adjustable shelves. Runs on the same 110 V circuit as everything else." },
-  { k:"BBQ cabinet", t:"Two deep drawers", img:"assets/parts/bbq-cabinet.jpg", d:"Tools, trays and fuel live right under the grill, so nothing goes back and forth to the house." },
-  { k:"Closed", t:"Tidy when you're done", img:"assets/frames/00.webp", dark:true, d:"Close the roof and the kitchen disappears into one clean, weather-tight shape. No covers to wrestle with." }
+  { k:"Sink cabinet", t:"Running water, outside", img:"assets/parts/sink-cabinet.jpg", d:"Stainless sink with a quality faucet. The plumbing kit and gray water tank hide behind two doors." },
+  { k:"Built-in grill", t:"A proper BBQ, not a cart", img:"assets/parts/bbq.jpg", d:"Stainless steel BBQ on propane, set into a vented cabinet." },
+  { k:"Glass-door fridge", t:"Drinks within reach", img:"assets/parts/fridge.jpg", d:"Stainless with tempered glass and adjustable shelves. Runs on the same 110V circuit as everything else." },
+    { k:"Closed", t:"Tidy when you're done", img:"assets/frames/00.webp", dark:true, d:"Close the roof and the kitchen disappears into one clean, weather-tight shape. No covers to wrestle with." }
 ];
 var DETAILS = [
   { img:"assets/photos/life-1.jpg", t:"Warm light on the counter after dark" },
@@ -55,10 +55,10 @@ var DETAILS = [
   { img:"assets/frames/14.webp", t:"Gas struts hold the roof at any height on the way up", dark:true }
 ];
 var STEPS = [
-  { n:"01", k:"Order now", t:"Place your order", img:"assets/pods/good.jpg", d:"Choose your finish and fuel, then place your order online. Questions first? Our team is one message away." },
-  { n:"02", k:"Order confirmation", t:"We confirm the details", img:"assets/video/hero-poster.jpg", d:"We confirm your order and delivery window, and send a spec sheet, HOA pack and utilities checklist for your trades." },
-  { n:"03", k:"Deliver", t:"Flat-packed to your driveway", img:"assets/photos/build.jpg", d:"It arrives on one pallet about 10 ft long and 30 in wide, with the appliances boxed separately." },
-  { n:"04", k:"Cook", t:"Connect and light it up", img:"assets/photos/life-3.jpg", d:"Power, gas and water connect at one rear panel. Lift the roof, light the grill and dinner's outside." }
+  { n:"01", k:"Order now", t:"Place your order", img:"assets/pods/good.jpg", d:"Choose your pod and cabinet colors, then order online. Payment is taken in full when you order." },
+  { n:"02", k:"Order confirmation", t:"We confirm the details", img:"assets/video/hero-poster.jpg", d:"We confirm your order and send a spec sheet and utilities checklist. Need help? Reply to the confirmation and we'll get back to you." },
+  { n:"03", k:"Delivery", t:"Flat-packed to your door", img:"assets/photos/build.jpg", d:"It ships flat-packed, with the appliances boxed separately." },
+  { n:"04", k:"Setup and cook", t:"Set it up and light it", img:"assets/photos/life-3.jpg", d:"Put it together yourself or book a recommended installer. Connect at the rear panel, lift the roof and cook." }
 ];
 var MEDIA = [
   { src:"assets/pods/good.jpg", label:"The POD" },
@@ -75,6 +75,25 @@ function $(s, r){ return (r || document).querySelector(s); }
 function $$(s, r){ return [].slice.call((r || document).querySelectorAll(s)); }
 function money(v){ return "$" + Number(v).toLocaleString("en-US"); }
 var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+/* Units: feet for US visitors, metres elsewhere (by browser region; on Shopify this can read the visitor's country instead). ?units=m or ?units=ft overrides. */
+var METRIC = (function(){
+  try {
+    var q = /[?&]units=(m|ft)\b/.exec(location.search); if (q) return q[1] === "m";
+    var r = new Intl.Locale(navigator.language || "en-US").maximize().region;
+    return ["US", "LR", "MM"].indexOf(r) < 0;
+  } catch (e){ return false; }
+})();
+function units(t){
+  if (!METRIC || !t) return t;
+  return t.replace(/(\d+(?:\.\d+)?) ft\b/g, function(_, n){ var m = n * .3048; return parseFloat(m.toFixed(m < 1 ? 1 : 2)) + " m"; })
+          .replace(/(\d{2,}) in\b/g, function(_, n){ return Math.round(n * 2.54) + " cm"; });
+}
+function unitsIn(root){
+  if (!METRIC) return;
+  var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), n;
+  while ((n = w.nextNode())) if (/\d (ft|in)\b/.test(n.nodeValue)) n.nodeValue = units(n.nodeValue);
+  Array.prototype.forEach.call(root.querySelectorAll("[aria-label]"), function(el){ var a = el.getAttribute("aria-label"); if (/\d (ft|in)\b/.test(a)) el.setAttribute("aria-label", units(a)); });
+}
 window.dataLayer = window.dataLayer || [];
 function track(e, p){ var o = { event:e }; for (var k in p) o[k] = p[k]; window.dataLayer.push(o); }
 function stickH(){ var sn = $("#subnav"); return $("#hd").offsetHeight + (sn ? sn.offsetHeight : 0); }
@@ -295,11 +314,11 @@ function renderIncluded(){
   var g = $("#incGrid"); if (!g) return;
   var ck = byId(P.cooking, st.cook);
   var items = [
-    { img:"assets/frames/00.webp", dark:true, t:"Shell with lift-up roof", d:"Black frame, white or grey panels. The roof lifts by hand on gas struts." },
-    { img:"assets/parts/sink-cabinet.jpg", t:"Sink cabinet", d:"Stainless sink, black faucet, plumbing kit and grey water tank." },
-    { img:"assets/parts/bbq-cabinet.jpg", t:"BBQ cabinet", d:"Vented cooking slot with two deep drawers underneath." },
-    { img:ck.img, t:ck.full, d:"Propane or natural gas, set into a vented cabinet." },
-    { img:"assets/parts/fridge.jpg", t:"Glass-door fridge", d:"Stainless, tempered glass, adjustable shelves. 110 V." }
+    { img:"assets/frames/00.webp", dark:true, t:"Pod with hinged roof", d:"Gray or white. The roof hinges open by hand on gas struts." },
+    { img:"assets/parts/sink-cabinet.jpg", t:"Sink cabinet", d:"Stainless sink, faucet, plumbing kit and gray water tank." },
+    { img:"assets/parts/bbq-cabinet.jpg", t:"BBQ cabinet", d:"Vented cooking slot with doors underneath." },
+    { img:ck.img, t:ck.full, d:"Stainless steel, on propane, set into a vented cabinet." },
+    { img:"assets/parts/fridge.jpg", t:"Glass-door fridge", d:"Glass door, adjustable shelves. 110V." }
   ];
   g.innerHTML = items.map(function(it){
     return '<article class="inc' + (it.dark ? " dark" : "") + '"><img src="' + it.img + '" alt="" loading="lazy"><h3>' + it.t + '</h3><p>' + it.d + '</p></article>';
@@ -315,6 +334,7 @@ function plan(){
     '<text x="300" y="345" fill="#141414">About 3 ft to open and cook</text><text x="300" y="100" fill="#77736b">10 ft wide</text>' +
     '<text x="520" y="205" fill="#77736b" text-anchor="start">4 ft deep</text></g></svg>';
 }
+var plan0 = plan; plan = function(){ return units(plan0()); };
 function show(i, user){
   cur = (i + MEDIA.length) % MEDIA.length;
   var m = MEDIA[cur];
@@ -353,7 +373,7 @@ function renderOptions(){
     return '<button type="button" role="radio" aria-checked="' + (st.cook === c.id) + '" data-k="cook" data-v="' + c.id + '"><img src="' + c.img + '" alt="" loading="lazy"><b>' + c.name + '</b><small>' + (c.delta ? "+" + money(c.delta) : "Included") + '</small></button>';
   }).join("");
   if ($("#cookName")) $("#cookName").textContent = byId(P.cooking, st.cook).full;
-  $("#fuel").innerHTML = P.fuels.map(function(f){ return '<button type="button" role="radio" aria-checked="' + (st.fuel === f.id) + '" data-k="fuel" data-v="' + f.id + '">' + f.name + '</button>'; }).join("");
+  if ($("#fuel")) $("#fuel").innerHTML = P.fuels.map(function(f){ return '<button type="button" role="radio" aria-checked="' + (st.fuel === f.id) + '" data-k="fuel" data-v="' + f.id + '">' + f.name + '</button>'; }).join("");
   if ($("#addons")) $("#addons").innerHTML = P.addons.map(function(a){
     var on = !!st.addons[a.id];
     return '<button type="button" role="checkbox" aria-checked="' + on + '" data-k="addon" data-v="' + a.id + '"><span class="ad-box">' + ICO("i-check") + '</span><span class="ad-t"><b>' + a.name + '</b><small>' + a.desc + '</small></span><span class="ad-p">+' + money(a.price) + '</span></button>';
@@ -380,7 +400,7 @@ $("#included").innerHTML = P.included.map(function(t){ return "<li>" + ICO("i-ch
 $("#utilAcc").innerHTML = kv(P.utilities);
 $("#reserveBtn").addEventListener("click", function(){
   $("#reserveMsg").textContent = "Prototype: this opens Shopify checkout for this setup.";
-  track("begin_checkout", { value: st.total, cook: st.cook, fuel: st.fuel, faces: st.faces, exterior: st.exterior, interior: st.interior, addons: Object.keys(st.addons).join(",") });
+  track("begin_checkout", { value: st.total, cook: st.cook, fuel: st.fuel, pod: st.pod, cabinets: st.cabinets, addons: Object.keys(st.addons).join(",") });
 });
 }
 
@@ -473,7 +493,7 @@ $("#reserveBtn").addEventListener("click", function(){
     box("wall", 4, 116, 34, 40, 4, 84, [0, 30, 4], { front:slats,
       back:{ rects:[[40, 12, 64, 24]], circles:[[44, 18, 1.6], [49, 18, 1.6], [54, 18, 1.6], [59, 18, 1.6], [62, 14.5, 1]] } }),
     box("sinkCab", 6, 42, 8, 33, 4, 36, [-10, -16, 0], { front:{ rects:[[1, 1, 17.5, 31], [18.5, 1, 35, 31]], lines:[[16, 17, 16, 26], [20.5, 17, 20.5, 26]] } }),
-    box("bbqCab", 42, 80, 8, 33, 4, 36, [0, -16, 0], { front:{ rects:[[1, 1, 37, 15], [1, 16, 37, 31]], lines:[[13, 11, 25, 11], [13, 27, 25, 27]] } }),
+    box("bbqCab", 42, 80, 8, 33, 4, 36, [0, -16, 0], { front:{ rects:[[1, 1, 18.5, 31], [19.5, 1, 37, 31]], lines:[[17, 17, 17, 26], [21.5, 17, 21.5, 26]] } }),
     box("fridge", 80, 114, 8, 33, 4, 36, [10, -16, 0], { front:{ rects:[[4, 5, 31, 30]], lines:[[2.5, 9, 2.5, 26], [5, 13.5, 30, 13.5], [5, 21.5, 30, 21.5], [6, 2.2, 29, 2.2], [6, 3.4, 29, 3.4]] } }),
     box("counter", 4, 116, 6, 34, 36, 38, [0, 0, 20], { top:{ rects:[[10, 6, 32, 21], [12, 8, 30, 19]] } }),
     box("faucet", 20, 22, 26, 28, 38, 47, [0, 0, 20]),
@@ -483,7 +503,7 @@ $("#reserveBtn").addEventListener("click", function(){
   /* rear connections: port on the panel, then out behind the POD to a label on the ground */
   var PIPES = [
     { x:76, z:22, lx:122, ld:70, ty:6, label:"Power" }, { x:71, z:22, lx:92, ld:70, ty:15, label:"Gas" }, { x:66, z:22, lx:62, ld:70, ty:6, label:"Hot water" },
-    { x:61, z:22, lx:32, ld:70, ty:15, label:"Cold water" }, { x:58, z:18.5, lx:2, ld:70, ty:6, label:"Grey water" }
+    { x:61, z:22, lx:32, ld:70, ty:15, label:"Cold water" }, { x:58, z:18.5, lx:2, ld:70, ty:6, label:"Gray water" }
   ];
   /* exploded callouts: point on the part, which side the label sits */
   var CALLS = [
@@ -493,14 +513,14 @@ $("#reserveBtn").addEventListener("click", function(){
     { part:"counter", p:[8, 6, 38], t:"Countertop", side:-1 },
     { part:"sinkCab", p:[6, 8, 22], t:"Sink cabinet", side:-1 },
     { part:"fridge", p:[114, 20, 30], t:"Glass-door fridge", side:1 },
-    { part:"bbqCab", p:[44, 8, 8], t:"Two-drawer cabinet", side:-1 }
+    { part:"bbqCab", p:[44, 8, 8], t:"BBQ cabinet", side:-1 }
   ];
   /* overall sizes, drawn once the outline is complete (rear view: back, right side and top face the camera).
      Each: the measured line, two extension lines from the POD to it, the label and where it sits in screen px. */
   var DIMS = [
-    { a:[0, 60, 0], b:[120, 60, 0], ext:[[[0, 46, 0], [0, 64, 0]], [[120, 46, 0], [120, 64, 0]]], t:"10 ft wide", dx:0, dy:18, anchor:"middle" },
-    { a:[-16, 44, 0], b:[-16, 44, 88], ext:[[[-4, 44, 0], [-20, 44, 0]], [[-4, 44, 88], [-20, 44, 88]]], t:"7.5 ft high", dx:12, dy:4, anchor:"start" },
-    { a:[138, -14, 0], b:[138, 44, 0], ext:[[[124, -14, 0], [142, -14, 0]], [[124, 44, 0], [142, 44, 0]]], t:"4 ft deep", dx:-12, dy:4, anchor:"end" }
+    { a:[0, 60, 0], b:[120, 60, 0], ext:[[[0, 46, 0], [0, 64, 0]], [[120, 46, 0], [120, 64, 0]]], t:units("10 ft wide"), dx:0, dy:18, anchor:"middle" },
+    { a:[-16, 44, 0], b:[-16, 44, 88], ext:[[[-4, 44, 0], [-20, 44, 0]], [[-4, 44, 88], [-20, 44, 88]]], t:units("7.5 ft high"), dx:12, dy:4, anchor:"start" },
+    { a:[138, -14, 0], b:[138, 44, 0], ext:[[[124, -14, 0], [142, -14, 0]], [[124, 44, 0], [142, 44, 0]]], t:units("4 ft deep"), dx:-12, dy:4, anchor:"end" }
   ];
   var BY = {}; PARTS.forEach(function(pt){ BY[pt.id] = pt; });
 
@@ -773,4 +793,17 @@ if (!reduce && "IntersectionObserver" in window){
   $$("[data-rise], .panel-fig").forEach(function(el){ io.observe(el); });
 }
 track("view_item", { value: P.price });
+
+/* Back to top */
+(function(){
+  var b = document.createElement("button");
+  b.type = "button"; b.className = "totop"; b.setAttribute("aria-label", "Back to top");
+  b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>';
+  document.body.appendChild(b);
+  b.addEventListener("click", function(){ scrollTo({ top:0, behavior: reduce ? "auto" : "smooth" }); });
+  function upd(){ b.classList.toggle("show", scrollY > innerHeight * 1.5); }
+  addEventListener("scroll", upd, { passive:true }); upd();
+})();
+
+unitsIn(document.body);
 })();
