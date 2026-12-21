@@ -9,7 +9,7 @@ import {
 	RGBAFormat,
 	UVMapping,
 	UniformsLib
-} from './three.module.min.js';
+} from '../../three.module.min.js';
 
 /**
  * Uniforms library for RectAreaLight shared webgl shaders

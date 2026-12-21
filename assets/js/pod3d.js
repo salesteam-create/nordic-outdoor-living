@@ -2,42 +2,112 @@
    Built in code to the published footprint (260 x 92 cm). Units are meters, y is up, +z faces the viewer.
    Exports mount(stage) and setColors(pod, cabinets). Three.js is vendored in assets/vendor/three. */
 import * as THREE from "../vendor/three/three.module.min.js";
-import { OrbitControls } from "../vendor/three/OrbitControls.js";
-import { RoomEnvironment } from "../vendor/three/RoomEnvironment.js";
-import { RoundedBoxGeometry } from "../vendor/three/RoundedBoxGeometry.js";
-import { RectAreaLightUniformsLib } from "../vendor/three/RectAreaLightUniformsLib.js";
+import { OrbitControls } from "../vendor/three/jsm/controls/OrbitControls.js";
+import { RoundedBoxGeometry } from "../vendor/three/jsm/geometries/RoundedBoxGeometry.js";
+import { RectAreaLightUniformsLib } from "../vendor/three/jsm/lights/RectAreaLightUniformsLib.js";
+import { EXRLoader } from "../vendor/three/jsm/loaders/EXRLoader.js";
+import { EffectComposer } from "../vendor/three/jsm/postprocessing/EffectComposer.js";
+import { RenderPass } from "../vendor/three/jsm/postprocessing/RenderPass.js";
+import { GTAOPass } from "../vendor/three/jsm/postprocessing/GTAOPass.js";
+import { OutputPass } from "../vendor/three/jsm/postprocessing/OutputPass.js";
+const HDR = (n) => new URL("../vendor/hdri/" + n + ".exr", import.meta.url).href; // Poly Haven light maps, CC0
+const BG = 0xe9e8e3;
 
-const SHADE = { gray: 0x3c3e42, white: 0xeeece7 };
+const SHADE = { gray: 0x2e3033, white: 0xeeece7 };
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const touch = matchMedia("(pointer: coarse)").matches;
 
-let root, renderer, scene, camera, controls, running = false, last = 0;
-let roof, struts = [], doors = [], podMats = [], cabMats = [], ledMat, ledLight;
+let root, renderer, scene, camera, controls, composer = null, running = false, last = 0;
+let roof, struts = [], doors = [], podMats = [], cabMats = [], steelMats = [], ledMat, ledLight;
 let roofOpen = true, roofT = 1, doorsOpen = false, idleSince = 0, userMoved = false;
 const ROOF_OPEN = -0.12, ROOF_CLOSED = 0.405, HINGE = new THREE.Vector3(0, 1.4, -0.44);
 
+/* ---------- procedural textures (generated once, tileable, sized in meters through world-space UVs) ---------- */
+function canvasTex(n, paint, color){
+  const c = document.createElement("canvas"); c.width = c.height = n;
+  const x = c.getContext("2d"), img = x.createImageData(n, n); paint(img.data, n); x.putImageData(img, 0, 0);
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8;
+  t.colorSpace = color ? THREE.SRGBColorSpace : THREE.NoColorSpace; return t;
+}
+function hash(i){ i = (i ^ 61) ^ (i >>> 16); i = i + (i << 3); i = i ^ (i >>> 4); i = Math.imul(i, 0x27d4eb2d); return ((i ^ (i >>> 15)) >>> 0) / 4294967296; }
+function smoothNoise(n, cell, seed){ // tileable value noise
+  const g = n / cell, v = new Float32Array(n * n), at = (i, j) => hash(((i % g + g) % g) * 7919 + ((j % g + g) % g) * 104729 + seed);
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++){
+    const fx = x / cell, fy = y / cell, i = Math.floor(fx), j = Math.floor(fy), u = fx - i, w = fy - j;
+    const su = u * u * (3 - 2 * u), sw = w * w * (3 - 2 * w);
+    v[y * n + x] = (at(i, j) * (1 - su) + at(i + 1, j) * su) * (1 - sw) + (at(i, j + 1) * (1 - su) + at(i + 1, j + 1) * su) * sw;
+  }
+  return v;
+}
+let TEX;
+function textures(){
+  if (TEX) return TEX;
+  const N = 512;
+  // brushed stainless: long horizontal grain
+  const lines = new Float32Array(N); for (let y = 0; y < N; y++) lines[y] = hash(y * 31 + 7);
+  const brushed = canvasTex(N, (d, n) => { for (let y = 0; y < n; y++) for (let x = 0; x < n; x++){
+    const k = (y * n + x) * 4, g = .5 + (lines[y] - .5) * .55 + (hash(y * 977 + (x >> 5)) - .5) * .15; const v = Math.max(0, Math.min(255, g * 255));
+    d[k] = d[k + 1] = d[k + 2] = v; d[k + 3] = 255; } });
+  // powder coat: fine orange-peel
+  const peel = smoothNoise(N, 4, 11), peel2 = smoothNoise(N, 16, 5);
+  const powder = canvasTex(N, (d, n) => { for (let i = 0; i < n * n; i++){ const v = (peel[i] * .7 + peel2[i] * .3) * 255; d[i * 4] = d[i * 4 + 1] = d[i * 4 + 2] = v; d[i * 4 + 3] = 255; } });
+  // dark quartz counter: soft clouds plus fine light and dark speckle
+  const cloud = smoothNoise(N, 64, 3), cloud2 = smoothNoise(N, 16, 9);
+  const stone = canvasTex(N, (d, n) => { for (let i = 0; i < n * n; i++){
+    let v = 40 + (cloud[i] - .5) * 10 + (cloud2[i] - .5) * 6; const h = hash(i * 13 + 1);
+    if (h > .985) v += 55 * (h - .985) / .015 + 20; else if (h < .02) v -= 14;
+    d[i * 4] = v; d[i * 4 + 1] = v + 1; d[i * 4 + 2] = v + 3; d[i * 4 + 3] = 255; } }, true);
+  // pale limestone paving, 60 cm tiles (one tile per texture), grout at the edge
+  const fc = smoothNoise(N, 128, 21), ff = smoothNoise(N, 8, 4);
+  const paving = canvasTex(N, (d, n) => { for (let y = 0; y < n; y++) for (let x = 0; x < n; x++){
+    const i = y * n + x, e = Math.min(x, y, n - 1 - x, n - 1 - y); let v = 214 + (fc[i] - .5) * 16 + (ff[i] - .5) * 7;
+    if (hash(i * 7 + 3) > .993) v -= 18; if (e < 2) v = 150; else if (e < 4) v -= 22;
+    d[i * 4] = v + 3; d[i * 4 + 1] = v + 1; d[i * 4 + 2] = v - 4; d[i * 4 + 3] = 255; } }, true);
+  const pavingRough = canvasTex(N, (d, n) => { for (let y = 0; y < n; y++) for (let x = 0; x < n; x++){
+    const i = y * n + x, e = Math.min(x, y, n - 1 - x, n - 1 - y); const v = e < 4 ? 255 : 190 + (ff[i] - .5) * 60;
+    d[i * 4] = d[i * 4 + 1] = d[i * 4 + 2] = v; d[i * 4 + 3] = 255; } });
+  const rep = (t, r) => { t = t.clone(); t.repeat.set(r, r); t.needsUpdate = true; return t; };
+  TEX = { brushed: rep(brushed, 1.6), brushedR: rep(brushed, 1.6), powder: rep(powder, 6), stone: rep(stone, 1.4), stoneB: rep(cloud2Tex(), 1.4), paving: rep(paving, 1 / .6), pavingR: rep(pavingRough, 1 / .6) };
+  function cloud2Tex(){ return canvasTex(N, (d, n) => { for (let i = 0; i < n * n; i++){ const v = cloud2[i] * 255; d[i * 4] = d[i * 4 + 1] = d[i * 4 + 2] = v; d[i * 4 + 3] = 255; } }); }
+  return TEX;
+}
+// project UVs from world size along each face's dominant axis, so textures keep their scale on every part
+function worldUV(g){
+  const p = g.attributes.position, nrm = g.attributes.normal; if (!nrm) g.computeVertexNormals();
+  const n = g.attributes.normal, uv = new Float32Array(p.count * 2);
+  for (let i = 0; i < p.count; i++){
+    const ax = Math.abs(n.getX(i)), ay = Math.abs(n.getY(i)), az = Math.abs(n.getZ(i));
+    let u, v; if (ay >= ax && ay >= az){ u = p.getX(i); v = p.getZ(i); } else if (ax >= az){ u = p.getZ(i); v = p.getY(i); } else { u = p.getX(i); v = p.getY(i); }
+    uv[i * 2] = u; uv[i * 2 + 1] = v;
+  }
+  g.setAttribute("uv", new THREE.BufferAttribute(uv, 2)); return g;
+}
+
 /* ---------- materials ---------- */
 function mats(){
-  const powder = (c) => new THREE.MeshStandardMaterial({ color: c, roughness: .62, metalness: .25 });
+  const T = textures();
+  const powder = (c) => new THREE.MeshPhysicalMaterial({ color: c, roughness: .58, metalness: .15, bumpMap: T.powder, bumpScale: .35, clearcoat: .08, clearcoatRoughness: .5 });
   const m = {
-    pod: powder(SHADE.gray), podDark: powder(SHADE.gray),
-    door: new THREE.MeshStandardMaterial({ color: SHADE.white, roughness: .42, metalness: .05 }),
-    steel: new THREE.MeshStandardMaterial({ color: 0xd9dbdd, roughness: .26, metalness: 1 }),
-    steelDark: new THREE.MeshStandardMaterial({ color: 0x9a9c9f, roughness: .35, metalness: 1 }),
-    black: new THREE.MeshStandardMaterial({ color: 0x111214, roughness: .45, metalness: .4 }),
-    blackMatte: new THREE.MeshStandardMaterial({ color: 0x161718, roughness: .7, metalness: .2 }),
-    top: new THREE.MeshStandardMaterial({ color: 0x2b2c2e, roughness: .38, metalness: .1 }),
-    inside: new THREE.MeshStandardMaterial({ color: 0x1c1d1f, roughness: .9 }),
-    glass: new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: .04, metalness: 0, transparent: true, opacity: .16, envMapIntensity: 1.6, depthWrite: false }),
-    fridgeIn: new THREE.MeshStandardMaterial({ color: 0xf3e6d2, emissive: 0xffd7a3, emissiveIntensity: .55, roughness: .6, side: THREE.BackSide }),
+    pod: powder(SHADE.gray),
+    door: new THREE.MeshPhysicalMaterial({ color: SHADE.white, roughness: .4, metalness: .05, bumpMap: T.powder, bumpScale: .25, clearcoat: .15, clearcoatRoughness: .45 }),
+    steel: new THREE.MeshPhysicalMaterial({ color: 0xb4c0ce, metalness: 1, roughness: .3, roughnessMap: T.brushedR, bumpMap: T.brushed, bumpScale: .08, anisotropy: .85, anisotropyRotation: 0 }),
+    steelDark: new THREE.MeshStandardMaterial({ color: 0x86909c, roughness: .4, metalness: 1 }),
+    black: new THREE.MeshPhysicalMaterial({ color: 0x0e0f10, roughness: .38, metalness: .5, clearcoat: .2 }),
+    blackMatte: new THREE.MeshStandardMaterial({ color: 0x141516, roughness: .75, metalness: .2 }),
+    top: new THREE.MeshPhysicalMaterial({ map: T.stone, roughness: .3, roughnessMap: T.stoneB, metalness: 0, clearcoat: .35, clearcoatRoughness: .25 }),
+    inside: new THREE.MeshStandardMaterial({ color: 0x1b1c1e, roughness: .9 }),
+    glass: new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: .02, metalness: 0, transparent: true, opacity: .1, clearcoat: 1, clearcoatRoughness: .02, depthWrite: false }),
+    fridgeIn: new THREE.MeshStandardMaterial({ color: 0xf3e6d2, emissive: 0xffd7a3, emissiveIntensity: .6, roughness: .6, side: THREE.BackSide }),
     wire: new THREE.MeshStandardMaterial({ color: 0xcfd1d3, roughness: .3, metalness: 1 }),
-    green: new THREE.MeshPhysicalMaterial({ color: 0x5f7d3a, roughness: .08, transmission: 0, metalness: 0, clearcoat: 1, emissive: 0x24320f, emissiveIntensity: .35 }),
-    amber: new THREE.MeshPhysicalMaterial({ color: 0xc58a3c, roughness: .1, clearcoat: 1, emissive: 0x5a3610, emissiveIntensity: .4 }),
+    green: new THREE.MeshPhysicalMaterial({ color: 0x4f6d2c, roughness: .05, metalness: 0, clearcoat: 1, clearcoatRoughness: .05, emissive: 0x24320f, emissiveIntensity: .3 }),
+    amber: new THREE.MeshPhysicalMaterial({ color: 0xb87a30, roughness: .05, clearcoat: 1, clearcoatRoughness: .05, emissive: 0x5a3610, emissiveIntensity: .35 }),
     label: new THREE.MeshStandardMaterial({ color: 0xf2eee6, roughness: .8 }),
-    can: new THREE.MeshStandardMaterial({ color: 0xc9ccd0, roughness: .25, metalness: 1 }),
+    can: new THREE.MeshStandardMaterial({ color: 0xc9ccd0, roughness: .22, metalness: 1 }),
+    rubber: new THREE.MeshStandardMaterial({ color: 0x0b0b0b, roughness: .9 }),
     led: new THREE.MeshStandardMaterial({ color: 0xffe2b8, emissive: 0xffc982, emissiveIntensity: 2.2 })
   };
-  podMats = [m.pod]; cabMats = [m.door]; ledMat = m.led;
+  podMats = [m.pod]; cabMats = [m.door]; steelMats = [m.steel, m.steelDark, m.wire, m.can]; ledMat = m.led;
+  m.pod.envMapIntensity = .75; m.door.envMapIntensity = .85; m.top.envMapIntensity = .8;
   return m;
 }
 
@@ -47,6 +117,7 @@ function shade(o){ o.traverse((n) => { if (n.isMesh){ n.castShadow = true; n.rec
 function B(x1, x2, y1, y2, z1, z2, mat, r = .003){
   const w = x2 - x1, h = y2 - y1, d = z2 - z1;
   const g = r > 0 ? new RoundedBoxGeometry(w, h, d, 2, Math.min(r, w / 2.2, h / 2.2, d / 2.2)) : new THREE.BoxGeometry(w, h, d);
+  g.translate((x1 + x2) / 2, (y1 + y2) / 2, (z1 + z2) / 2); worldUV(g); g.translate(-(x1 + x2) / 2, -(y1 + y2) / 2, -(z1 + z2) / 2);
   const mesh = new THREE.Mesh(g, mat); mesh.position.set((x1 + x2) / 2, (y1 + y2) / 2, (z1 + z2) / 2);
   return shade(mesh);
 }
@@ -65,8 +136,8 @@ function build(m){
   // frame: side panels, plinth, back, back posts
   pod.add(B(-1.30, -1.21, 0, 1.0, -.46, .46, m.pod, .006), B(1.21, 1.30, 0, 1.0, -.46, .46, m.pod, .006));
   pod.add(B(-1.21, 1.21, 0, PL, -.40, .46, m.pod), B(-1.21, 1.21, 0, .02, -.46, -.40, m.pod, 0));
-  pod.add(B(-1.21, 1.21, PL, 1.0, -.46, -.42, m.pod, 0));
-  pod.add(B(-1.16, 1.16, 1.0, 1.40, -.46, -.42, m.pod, .002));
+  pod.add(B(-1.16, 1.16, PL, 1.40, -.46, -.42, m.pod, .002), B(-1.21, -1.16, PL, 1.0, -.46, -.42, m.pod, 0), B(1.16, 1.21, PL, 1.0, -.46, -.42, m.pod, 0));
+  [[-1.25, -.4], [1.25, -.4], [-1.25, .4], [1.25, .4]].forEach(([x, z]) => { const f = cyl(.022, .012, m.rubber); f.position.set(x, -.002, z); pod.add(f); });
   pod.add(B(-1.16, -1.10, .99, 1.38, -.44, -.39, m.pod), B(1.10, 1.16, .99, 1.38, -.44, -.39, m.pod));
   // open cabinet boxes behind the doors: floor, back and partitions
   pod.add(B(-1.21, .556, PL, PL + .015, -.42, FZ, m.inside, 0), B(-1.21, .556, PL, CT, -.42, -.41, m.inside, 0));
@@ -74,10 +145,10 @@ function build(m){
 
   // counter with cut-outs for sink and grill
   const s = new THREE.Shape(); const P = (x, z) => [x, -z];
-  s.moveTo(...P(-1.21, -.42)); s.lineTo(...P(1.21, -.42)); s.lineTo(...P(1.21, .465)); s.lineTo(...P(-1.21, .465)); s.closePath();
+  s.moveTo(...P(-1.21, -.42)); s.lineTo(...P(1.21, -.42)); s.lineTo(...P(1.21, .472)); s.lineTo(...P(-1.21, .472)); s.closePath();
   const hole = (x1, x2, z1, z2) => { const h = new THREE.Path(); h.moveTo(...P(x1, z1)); h.lineTo(...P(x1, z2)); h.lineTo(...P(x2, z2)); h.lineTo(...P(x2, z1)); h.closePath(); return h; };
   s.holes.push(hole(-1.06, -.66, -.30, .20), hole(-.27, .44, -.38, .13));
-  const cg = new THREE.ExtrudeGeometry(s, { depth: TOP - CT, bevelEnabled: false }); cg.rotateX(-Math.PI / 2);
+  const cg = new THREE.ExtrudeGeometry(s, { depth: TOP - CT, bevelEnabled: true, bevelThickness: .002, bevelSize: .002, bevelSegments: 2 }); cg.rotateX(-Math.PI / 2); worldUV(cg);
   const counter = shade(new THREE.Mesh(cg, m.top)); counter.position.y = CT; pod.add(counter);
 
   // sink: stainless basin and rim, black gooseneck faucet
@@ -112,7 +183,7 @@ function build(m){
   prof.quadraticCurveTo(...Q(-.36, 1.04), ...Q(-.2, 1.04)); prof.lineTo(...Q(.02, 1.04));
   prof.quadraticCurveTo(...Q(.17, 1.04), ...Q(.17, .93)); prof.lineTo(...Q(.17, .835)); prof.lineTo(...Q(.15, TOP)); prof.closePath();
   const hg = new THREE.ExtrudeGeometry(prof, { depth: .69, bevelEnabled: true, bevelThickness: .004, bevelSize: .004, bevelSegments: 2, curveSegments: 28 });
-  hg.rotateY(Math.PI / 2);
+  hg.rotateY(Math.PI / 2); worldUV(hg);
   const hood = shade(new THREE.Mesh(hg, m.steel)); hood.position.x = -.263; grill.add(hood);
   const bar = cyl(.011, .62, m.steel); bar.rotation.z = Math.PI / 2; bar.position.set(.083, .875, .225); grill.add(bar);
   [-.18, .35].forEach((x) => { const so = cyl(.008, .06, m.steel); so.rotation.x = Math.PI / 2; so.position.set(x, .875, .2); grill.add(so); });
@@ -164,8 +235,9 @@ function build(m){
   roof = new THREE.Group(); roof.position.copy(HINGE);
   const slab = B(-1.37, 1.37, 0, .045, -.02, 1.0, m.pod, .008); roof.add(slab);
   roof.add(B(-1.37, 1.37, -.015, 0, .96, 1.0, m.pod, .003));
+  roof.add(B(-1.3, 1.3, -.006, 0, .03, .95, m.blackMatte, 0));
   roof.add(B(-1.15, 1.15, -.012, -.004, .9, .912, m.led, 0));
-  ledLight = new THREE.RectAreaLight(0xffc98a, 9, 2.3, .06); ledLight.position.set(0, -.02, .9); ledLight.rotation.x = -Math.PI / 2; roof.add(ledLight);
+  ledLight = new THREE.RectAreaLight(0xffc98a, 5, 2.3, .06); ledLight.position.set(0, -.02, .9); ledLight.rotation.x = -Math.PI / 2; roof.add(ledLight);
   [-1, 1].forEach((sx) => { const hb = B(sx * 1.13 - .02, sx * 1.13 + .02, -.01, .03, -.03, .03, m.black, .003); roof.add(hb); });
   pod.add(roof);
   [-1, 1].forEach((sx) => {
@@ -184,16 +256,16 @@ function updateStruts(){
   });
 }
 
-/* ---------- floor: soft contact shadow + light shadow catcher ---------- */
+/* ---------- floor: limestone paving fading into the backdrop, plus a soft contact shadow ---------- */
 function floor(){
   const g = new THREE.Group();
+  const sh = new THREE.Mesh(new THREE.PlaneGeometry(12, 12), new THREE.ShadowMaterial({ opacity: .3, depthWrite: false }));
+  sh.rotation.x = -Math.PI / 2; sh.position.y = -.008; sh.receiveShadow = true; g.add(sh);
   const c = document.createElement("canvas"); c.width = c.height = 256; const x = c.getContext("2d");
-  const grd = x.createRadialGradient(128, 128, 10, 128, 128, 128); grd.addColorStop(0, "rgba(0,0,0,.55)"); grd.addColorStop(.55, "rgba(0,0,0,.18)"); grd.addColorStop(1, "rgba(0,0,0,0)");
+  const grd = x.createRadialGradient(128, 128, 6, 128, 128, 128); grd.addColorStop(0, "rgba(0,0,0,.7)"); grd.addColorStop(.45, "rgba(0,0,0,.3)"); grd.addColorStop(1, "rgba(0,0,0,0)");
   x.fillStyle = grd; x.fillRect(0, 0, 256, 256);
-  const ao = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 1.5), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false }));
-  ao.rotation.x = -Math.PI / 2; ao.position.y = .002; g.add(ao);
-  const sh = new THREE.Mesh(new THREE.PlaneGeometry(14, 14), new THREE.ShadowMaterial({ opacity: .22 }));
-  sh.rotation.x = -Math.PI / 2; sh.receiveShadow = true; g.add(sh);
+  const ao = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 1.35), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false }));
+  ao.rotation.x = -Math.PI / 2; ao.position.y = -.004; ao.renderOrder = -1; g.add(ao);
   return g;
 }
 
@@ -242,7 +314,7 @@ function tick(now){
   if (Math.abs(roofT - goal) > .001){ roofT += Math.sign(goal - roofT) * dt / 1.4; roofT = Math.max(0, Math.min(1, roofT)); busy = true; }
   const k = ease(roofT);
   roof.rotation.x = ROOF_CLOSED + (ROOF_OPEN - ROOF_CLOSED) * k;
-  ledMat.emissiveIntensity = 2.2 * k; ledLight.intensity = 9 * k;
+  ledMat.emissiveIntensity = 2.2 * k; ledLight.intensity = 5 * k;
   updateStruts();
   // doors
   doors.forEach((d) => {
@@ -259,9 +331,11 @@ function tick(now){
   controls.autoRotate = !reduce && !userMoved;
   if (controls.update()) busy = true;
   if (controls.autoRotate) busy = true;
-  renderer.render(scene, camera);
+  draw();
   if (busy || now - idleSince < 400) requestAnimationFrame(tick); else running = false;
 }
+
+function draw(){ if (composer) composer.render(); else renderer.render(scene, camera); }
 
 /* ---------- picking doors ---------- */
 function picker(){
@@ -286,26 +360,33 @@ function picker(){
 function init(){
   root = document.createElement("div"); root.className = "p3d";
   try {
-    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
+    renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
   } catch (e){
     root.innerHTML = '<p class="p3d-fail">3D view needs WebGL, which this browser has turned off.</p>'; return;
   }
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = .95;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.VSMShadowMap;
   root.appendChild(renderer.domElement);
 
   RectAreaLightUniformsLib.init();
   scene = new THREE.Scene();
+  // backdrop in linear light, pushed above 1 so it lands on the page's warm off-white after AgX tone mapping
+  const bgk = 1.42;
+  scene.background = new THREE.Color().setRGB(.92 * bgk, .915 * bgk, .885 * bgk, THREE.LinearSRGBColorSpace);
   const pm = new THREE.PMREMGenerator(renderer);
-  scene.environment = pm.fromScene(new RoomEnvironment(renderer), .04).texture;
+  // soft studio light for the whole scene; a higher-contrast room for the stainless, so it reads as metal, not white
+  const exr = new EXRLoader();
+  exr.load(HDR("studio"), (t) => { t.mapping = THREE.EquirectangularReflectionMapping; scene.environment = pm.fromEquirectangular(t).texture; t.dispose(); kick(); });
+  exr.load(HDR("warehouse"), (t) => { t.mapping = THREE.EquirectangularReflectionMapping; const e = pm.fromEquirectangular(t).texture; t.dispose();
+    steelMats.forEach((mt) => { mt.envMap = e; mt.needsUpdate = true; }); kick(); });
 
   camera = new THREE.PerspectiveCamera(30, 1, .05, 60);
-  const key = new THREE.DirectionalLight(0xffffff, 1.6); key.position.set(3.5, 6, 4.5); key.castShadow = true;
-  key.shadow.mapSize.set(2048, 2048); key.shadow.radius = 6; key.shadow.bias = -.0004; key.shadow.normalBias = .02;
+  const key = new THREE.DirectionalLight(0xfff3e4, 1.9); key.position.set(3.2, 6.5, 4.2); key.castShadow = true;
+  key.shadow.mapSize.set(2048, 2048); key.shadow.radius = 9; key.shadow.blurSamples = 20; key.shadow.bias = -.0005; key.shadow.normalBias = .015;
   Object.assign(key.shadow.camera, { left: -3, right: 3, top: 3, bottom: -2, near: 1, far: 15 });
-  scene.add(key, new THREE.HemisphereLight(0xffffff, 0xd9d6cf, .35));
+  scene.add(key, new THREE.HemisphereLight(0xf6f8ff, 0xcfc8bb, .25));
 
   const m = mats(); const pod = build(m); scene.add(pod, floor());
 
@@ -314,11 +395,22 @@ function init(){
   controls.addEventListener("start", () => { userMoved = true; root.classList.add("used"); kick(); });
   controls.addEventListener("change", () => { idleSince = performance.now(); kick(); });
 
+  // ambient occlusion darkens gaps, corners and the floor under the unit; phones skip it to stay smooth
+  if (!touch){
+    composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(2, 2, { type: THREE.HalfFloatType, samples: 4 }));
+    composer.addPass(new RenderPass(scene, camera));
+    const ao = new GTAOPass(scene, camera, 2, 2);
+    ao.updateGtaoMaterial({ radius: .28, distanceExponent: 1.6, thickness: 1, scale: 1.15, samples: 16, distanceFallOff: 1 });
+    ao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 16 });
+    ao.blendIntensity = .9;
+    composer.addPass(ao); composer.addPass(new OutputPass());
+  }
   const ro = new ResizeObserver(() => {
     const w = root.clientWidth, h = root.clientHeight; if (!w || !h) return;
     renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+    if (composer){ composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(w, h); }
     if (!userMoved) resetView(false);
-    renderer.render(scene, camera); kick();
+    draw(); kick();
   });
   ro.observe(root);
   ui(); picker();
