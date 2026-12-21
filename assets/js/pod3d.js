@@ -6,6 +6,7 @@ import { OrbitControls } from "../vendor/three/jsm/controls/OrbitControls.js";
 import { RoundedBoxGeometry } from "../vendor/three/jsm/geometries/RoundedBoxGeometry.js";
 import { RectAreaLightUniformsLib } from "../vendor/three/jsm/lights/RectAreaLightUniformsLib.js";
 import { EXRLoader } from "../vendor/three/jsm/loaders/EXRLoader.js";
+import { RoomEnvironment } from "../vendor/three/jsm/environments/RoomEnvironment.js";
 import { EffectComposer } from "../vendor/three/jsm/postprocessing/EffectComposer.js";
 import { RenderPass } from "../vendor/three/jsm/postprocessing/RenderPass.js";
 import { GTAOPass } from "../vendor/three/jsm/postprocessing/GTAOPass.js";
@@ -367,7 +368,7 @@ function init(){
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = .95;
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.VSMShadowMap;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   root.appendChild(renderer.domElement);
 
   RectAreaLightUniformsLib.init();
@@ -377,16 +378,26 @@ function init(){
   scene.background = new THREE.Color().setRGB(.92 * bgk, .915 * bgk, .885 * bgk, THREE.LinearSRGBColorSpace);
   const pm = new THREE.PMREMGenerator(renderer);
   // soft studio light for the whole scene; a higher-contrast room for the stainless, so it reads as metal, not white
+  // a built-in neutral room lights everything at once, so the model is never dark, even if a light map fails to load
+  scene.environment = pm.fromScene(new RoomEnvironment(renderer), .04).texture;
+  // the light maps are decoded in memory (no network fetch, which some embedded viewers block)
   const exr = new EXRLoader();
-  HDR("studio").then((u) => exr.load(u, (t) => { t.mapping = THREE.EquirectangularReflectionMapping; scene.environment = pm.fromEquirectangular(t).texture; t.dispose(); kick(); }));
-  HDR("warehouse").then((u) => exr.load(u, (t) => { t.mapping = THREE.EquirectangularReflectionMapping; const e = pm.fromEquirectangular(t).texture; t.dispose();
-    steelMats.forEach((mt) => { mt.envMap = e; mt.needsUpdate = true; }); kick(); }));
+  const envFrom = (uri) => {
+    const bin = atob(uri.slice(uri.indexOf(",") + 1)), buf = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
+    const d = exr.parse(buf.buffer), t = new THREE.DataTexture(d.data, d.width, d.height, d.format, d.type);
+    t.colorSpace = THREE.LinearSRGBColorSpace; t.minFilter = t.magFilter = THREE.LinearFilter; t.generateMipmaps = false; t.flipY = false;
+    t.mapping = THREE.EquirectangularReflectionMapping; t.needsUpdate = true;
+    const e = pm.fromEquirectangular(t).texture; t.dispose(); return e;
+  };
+  HDR("studio").then((u) => { scene.environment = envFrom(u); kick(); }).catch(() => {});
+  HDR("warehouse").then((u) => { const e = envFrom(u); steelMats.forEach((mt) => { mt.envMap = e; mt.needsUpdate = true; }); kick(); }).catch(() => {});
 
   camera = new THREE.PerspectiveCamera(30, 1, .05, 60);
   const key = new THREE.DirectionalLight(0xfff3e4, 1.9); key.position.set(3.2, 6.5, 4.2); key.castShadow = true;
-  key.shadow.mapSize.set(2048, 2048); key.shadow.radius = 9; key.shadow.blurSamples = 20; key.shadow.bias = -.0005; key.shadow.normalBias = .015;
+  key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -.0004; key.shadow.normalBias = .015;
   Object.assign(key.shadow.camera, { left: -3, right: 3, top: 3, bottom: -2, near: 1, far: 15 });
-  scene.add(key, new THREE.HemisphereLight(0xf6f8ff, 0xcfc8bb, .25));
+  scene.add(key, new THREE.HemisphereLight(0xf6f8ff, 0xcfc8bb, .35));
 
   const m = mats(); const pod = build(m); scene.add(pod, floor());
 
