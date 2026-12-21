@@ -19,7 +19,7 @@ const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const touch = matchMedia("(pointer: coarse)").matches;
 
 let root, renderer, scene, camera, controls, composer = null, running = false, last = 0;
-let roof, struts = [], doors = [], podMats = [], cabMats = [], steelMats = [], ledMat, ledLight;
+let podGroup, dimGroup, dimLabels = [], tipEl, roof, struts = [], doors = [], podMats = [], cabMats = [], steelMats = [], ledMat, ledLight;
 let roofOpen = true, roofT = 1, doorsOpen = false, idleSince = 0, userMoved = false;
 const ROOF_OPEN = -0.12, ROOF_CLOSED = 0.405, HINGE = new THREE.Vector3(0, 1.4, -0.44);
 
@@ -122,6 +122,7 @@ function B(x1, x2, y1, y2, z1, z2, mat, r = .003){
   const mesh = new THREE.Mesh(g, mat); mesh.position.set((x1 + x2) / 2, (y1 + y2) / 2, (z1 + z2) / 2);
   return shade(mesh);
 }
+function tag(o, name){ o.traverse((n) => { n.userData.part = name; }); return o; }
 function cyl(r, len, mat, seg = 24){ return shade(new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, seg), mat)); }
 function between(mesh, a, b){ // orient a y-axis cylinder from a to b
   const d = new THREE.Vector3().subVectors(b, a), len = d.length();
@@ -150,7 +151,7 @@ function build(m){
   const hole = (x1, x2, z1, z2) => { const h = new THREE.Path(); h.moveTo(...P(x1, z1)); h.lineTo(...P(x1, z2)); h.lineTo(...P(x2, z2)); h.lineTo(...P(x2, z1)); h.closePath(); return h; };
   s.holes.push(hole(-1.06, -.66, -.30, .20), hole(-.27, .44, -.38, .13));
   const cg = new THREE.ExtrudeGeometry(s, { depth: TOP - CT, bevelEnabled: true, bevelThickness: .002, bevelSize: .002, bevelSegments: 2 }); cg.rotateX(-Math.PI / 2); worldUV(cg);
-  const counter = shade(new THREE.Mesh(cg, m.top)); counter.position.y = CT; pod.add(counter);
+  const counter = shade(new THREE.Mesh(cg, m.top)); counter.position.y = CT; pod.add(tag(counter, "Countertop"));
 
   // sink: stainless basin and rim, black gooseneck faucet
   const sink = new THREE.Group();
@@ -168,7 +169,7 @@ function build(m){
   sink.add(shade(new THREE.Mesh(new THREE.TubeGeometry(neck, 64, .011, 16), m.black)));
   const base = cyl(.022, .03, m.black); base.position.set(fx, TOP + .015, fz); sink.add(base);
   const lever = cyl(.007, .07, m.black); lever.rotation.z = Math.PI / 2.4; lever.position.set(fx + .04, .9, fz); sink.add(lever);
-  pod.add(sink);
+  pod.add(tag(sink, "Stainless sink and faucet"));
 
   // grill: control panel, knobs, hood with handle and thermometer
   const grill = new THREE.Group();
@@ -190,10 +191,10 @@ function build(m){
   [-.18, .35].forEach((x) => { const so = cyl(.008, .06, m.steel); so.rotation.x = Math.PI / 2; so.position.set(x, .875, .2); grill.add(so); });
   const th = cyl(.026, .012, m.steel, 32); th.rotation.x = Math.PI / 2 - .5; th.position.set(.083, .99, .135); grill.add(th);
   const face = cyl(.021, .002, m.label, 32); face.rotation.x = Math.PI / 2 - .5; face.position.set(.083, .993, .141); grill.add(face);
-  pod.add(grill);
+  pod.add(tag(grill, "Built-in propane BBQ"));
 
   // filler beside the grill (cabinet color)
-  pod.add(B(.452, .556, .555, .79, FZ, .452, m.door, .003));
+  pod.add(tag(B(.452, .556, .555, .79, FZ, .452, m.door, .003), "BBQ cabinet"));
 
   // fridge: black frame, lit interior, shelves, bottles and cans, glass door
   const fr = new THREE.Group();
@@ -215,10 +216,10 @@ function build(m){
   fr.add(B(.618, 1.142, .151, .712, .462, .466, m.glass, 0));
   const fh = cyl(.008, .52, m.steel); fh.position.set(.59, .43, .485); fr.add(fh);
   [.2, .66].forEach((y) => { const so = cyl(.005, .03, m.steel); so.rotation.x = Math.PI / 2; so.position.set(.59, y, .472); fr.add(so); });
-  pod.add(fr);
+  pod.add(tag(fr, "Glass-door fridge"));
 
   // doors: hinged groups so they can swing open
-  const door = (x1, x2, y1, y2, hingeLeft, hy, hl) => {
+  const door = (x1, x2, y1, y2, hingeLeft, hy, hl, name) => {
     const g = new THREE.Group(), w = x2 - x1;
     g.position.set(hingeLeft ? x1 : x2, 0, FZ);
     const panel = B(0, w, y1, y2, 0, .022, m.door, .004); panel.position.x = hingeLeft ? w / 2 : -w / 2; g.add(panel);
@@ -226,27 +227,86 @@ function build(m){
     const h = B(hx - .007, hx + .007, hy - hl / 2, hy + hl / 2, .036, .048, m.black, .005); g.add(h);
     [hy - hl / 2 + .015, hy + hl / 2 - .015].forEach((y) => { const so = cyl(.004, .016, m.black); so.rotation.x = Math.PI / 2; so.position.set(hx, y, .03); g.add(so); });
     g.userData = { hingeLeft, open: 0, target: 0 };
-    g.traverse((n) => { n.userData.door = g; });
+    g.traverse((n) => { n.userData.door = g; n.userData.part = name; });
     doors.push(g); pod.add(g);
   };
-  door(-1.205, -.738, .074, .765, true, .47, .22); door(-.734, -.287, .074, .765, false, .47, .22);
-  door(-.281, .129, .074, .553, true, .35, .17); door(.133, .556, .074, .553, false, .35, .17);
+  door(-1.205, -.738, .074, .765, true, .47, .22, "Sink cabinet"); door(-.734, -.287, .074, .765, false, .47, .22, "Sink cabinet");
+  door(-.281, .129, .074, .553, true, .35, .17, "BBQ cabinet"); door(.133, .556, .074, .553, false, .35, .17, "BBQ cabinet");
 
   // roof on a hinge at the back, LED strip underneath, gas struts
   roof = new THREE.Group(); roof.position.copy(HINGE);
   const slab = B(-1.37, 1.37, 0, .045, -.02, 1.0, m.pod, .008); roof.add(slab);
   roof.add(B(-1.37, 1.37, -.015, 0, .96, 1.0, m.pod, .003));
   roof.add(B(-1.3, 1.3, -.006, 0, .03, .95, m.blackMatte, 0));
-  roof.add(B(-1.15, 1.15, -.012, -.004, .9, .912, m.led, 0));
+  tag(roof, "Lift-up roof"); roof.add(tag(B(-1.15, 1.15, -.012, -.004, .9, .912, m.led, 0), "LED light strip"));
   ledLight = new THREE.RectAreaLight(0xffc98a, 5, 2.3, .06); ledLight.position.set(0, -.02, .9); ledLight.rotation.x = -Math.PI / 2; roof.add(ledLight);
   [-1, 1].forEach((sx) => { const hb = B(sx * 1.13 - .02, sx * 1.13 + .02, -.01, .03, -.03, .03, m.black, .003); roof.add(hb); });
   pod.add(roof);
   [-1, 1].forEach((sx) => {
     const body = cyl(.012, 1, m.black, 16), rod = cyl(.005, 1, m.steel, 12);
     const top = new THREE.Object3D(); top.position.set(sx * 1.255, -.01, .78); roof.add(top);
-    struts.push({ body, rod, a: new THREE.Vector3(sx * 1.255, .985, .1), top }); pod.add(body, rod);
+    struts.push({ body, rod, a: new THREE.Vector3(sx * 1.255, .985, .1), top }); pod.add(tag(body, "Gas strut"), tag(rod, "Gas strut"));
   });
+  // rear utility panel: every connection comes in at one place on the back
+  const brass = new THREE.MeshStandardMaterial({ color: 0xb98a3e, metalness: 1, roughness: .32 });
+  const pvc = new THREE.MeshStandardMaterial({ color: 0x55595d, roughness: .55, metalness: 0 });
+  const red = new THREE.MeshStandardMaterial({ color: 0xb3261e, roughness: .5 }), blue = new THREE.MeshStandardMaterial({ color: 0x1f5fae, roughness: .5 });
+  const up = new THREE.Group(), BZ = -.462;
+  up.add(tag(B(-.27, .27, .11, .31, BZ - .006, BZ, m.steel, .004), "Utility panel"));
+  const stub = (x, r, len, mat, name, ring) => {
+    const g = new THREE.Group();
+    const c = cyl(r, len, mat, 28); c.rotation.x = Math.PI / 2; c.position.set(x, .2, BZ - .006 - len / 2); g.add(c);
+    const nut = cyl(r * 1.45, .012, mat === pvc ? pvc : m.steelDark, 6); nut.rotation.x = Math.PI / 2; nut.position.set(x, .2, BZ - .012); g.add(nut);
+    if (ring){ const rg = cyl(r * 1.08, .008, ring, 28); rg.rotation.x = Math.PI / 2; rg.position.set(x, .2, BZ - .006 - len * .6); g.add(rg); }
+    up.add(tag(g, name));
+  };
+  const inlet = new THREE.Group();
+  inlet.add(B(-.225, -.155, .165, .235, BZ - .03, BZ - .006, m.black, .006));
+  const lid = B(-.222, -.158, .168, .232, BZ - .034, BZ - .03, m.blackMatte, .004); inlet.add(lid);
+  up.add(tag(inlet, "Power inlet, 110V 20A"));
+  stub(-.095, .013, .05, brass, "Gas, propane");
+  stub(.01, .011, .045, m.steel, "Hot water", red);
+  stub(.105, .011, .045, m.steel, "Cold water", blue);
+  stub(.21, .03, .07, pvc, "Gray water drain");
+  // printed labels under each port, like the spec drawing
+  const lc = document.createElement("canvas"); lc.width = 1080; lc.height = 400;
+  const cx = lc.getContext("2d"); cx.fillStyle = "#f4f4f2"; cx.font = "600 30px Inter, Arial, sans-serif"; cx.textAlign = "center"; cx.textBaseline = "middle";
+  [[-.19, "POWER"], [-.095, "GAS"], [.01, "HOT"], [.105, "COLD"], [.21, "GRAY"]].forEach(([x, t]) => cx.fillText(t, (-x + .27) * 2000, 350));
+  cx.font = "700 26px Inter, Arial, sans-serif"; cx.fillText("UTILITY CONNECTIONS", 540, 48);
+  const lt = new THREE.CanvasTexture(lc); lt.colorSpace = THREE.SRGBColorSpace; lt.anisotropy = 8;
+  const lp = new THREE.Mesh(new THREE.PlaneGeometry(.54, .2), new THREE.MeshStandardMaterial({ map: lt, transparent: true, roughness: .6, metalness: 0 }));
+  lp.rotation.y = Math.PI; lp.position.set(0, .21, BZ - .0068); up.add(tag(lp, "Utility panel"));
+  pod.add(up);
   return pod;
+}
+
+/* ---------- dimension lines on the floor, labels follow them on screen ---------- */
+function dims(){
+  const g = new THREE.Group(), mat = new THREE.LineBasicMaterial({ color: 0x4a4e53, transparent: true, opacity: .85 });
+  const seg = (pts) => g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts.map((q) => new THREE.Vector3(q[0], .004, q[1]))), mat));
+  const W = 1.30, D = .46, fz = .72, rx = 1.58, t = .04;
+  seg([[-W, fz], [W, fz]]); seg([[-W, fz - t], [-W, fz + t]]); seg([[W, fz - t], [W, fz + t]]);
+  seg([[-W, D + .04], [-W, fz + .02]]); seg([[W, D + .04], [W, fz + .02]]);
+  seg([[rx, -D], [rx, D]]); seg([[rx - t, -D], [rx + t, -D]]); seg([[rx - t, D], [rx + t, D]]);
+  seg([[W + .04, -D], [rx + .02, -D]]); seg([[W + .04, D], [rx + .02, D]]);
+  const label = (x, z, text) => { const el = document.createElement("span"); el.className = "p3d-dim"; el.textContent = text; root.appendChild(el); dimLabels.push({ el, at: new THREE.Vector3(x, .004, z) }); };
+  label(0, fz, "8 ft 6 in wide"); label(rx, 0, "3 ft deep");
+  return g;
+}
+const tmpV = new THREE.Vector3(), occ = new THREE.Raycaster(), dir = new THREE.Vector3();
+function hidden(at){
+  dir.copy(at).sub(camera.position); const len = dir.length(); occ.set(camera.position, dir.normalize()); occ.far = len - .03;
+  return occ.intersectObject(podGroup, true).some((h) => h.object.isMesh && h.object.visible);
+}
+function placeLabels(){
+  if (!dimLabels.length) return;
+  const w = root.clientWidth, h = root.clientHeight, on = dimGroup.visible;
+  dimLabels.forEach((d) => {
+    tmpV.copy(d.at).project(camera);
+    const vis = on && tmpV.z < 1 && Math.abs(tmpV.x) < 1.1 && Math.abs(tmpV.y) < 1.1 && !hidden(d.at);
+    d.el.style.opacity = vis ? 1 : 0;
+    if (vis) d.el.style.transform = "translate(" + ((tmpV.x + 1) / 2 * w).toFixed(1) + "px," + ((1 - tmpV.y) / 2 * h).toFixed(1) + "px) translate(-50%,-50%)";
+  });
 }
 
 function updateStruts(){
@@ -276,17 +336,22 @@ function ui(){
   bar.innerHTML =
     '<button type="button" class="p3d-btn" data-a="roof" aria-pressed="true">Close roof</button>' +
     '<button type="button" class="p3d-btn" data-a="doors" aria-pressed="false">Open doors</button>' +
+    '<button type="button" class="p3d-btn" data-a="dims" aria-pressed="true">Hide sizes</button>' +
+    '<button type="button" class="p3d-btn" data-a="rear">Connections</button>' +
     '<button type="button" class="p3d-btn p3d-ico" data-a="reset" aria-label="Reset view"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5"/></svg></button>';
   bar.addEventListener("click", (e) => {
     const b = e.target.closest("button"); if (!b) return;
     if (b.dataset.a === "roof"){ roofOpen = !roofOpen; b.textContent = roofOpen ? "Close roof" : "Open roof"; b.setAttribute("aria-pressed", String(roofOpen)); }
     if (b.dataset.a === "doors"){ doorsOpen = !doorsOpen; doors.forEach((d) => { d.userData.target = doorsOpen ? 1 : 0; }); syncDoorBtn(); }
     if (b.dataset.a === "reset") resetView(true);
+    if (b.dataset.a === "rear") rearView();
+    if (b.dataset.a === "dims"){ dimGroup.visible = !dimGroup.visible; b.textContent = dimGroup.visible ? "Hide sizes" : "Show sizes"; b.setAttribute("aria-pressed", String(dimGroup.visible)); }
     kick();
   });
   const hint = document.createElement("p"); hint.className = "p3d-hint";
-  hint.textContent = touch ? "Drag to turn. Pinch to zoom. Tap a door." : "Drag to turn. Scroll to zoom. Right-drag to move. Click a door to open it.";
-  root.append(bar, hint);
+  hint.textContent = touch ? "Drag to turn. Pinch to zoom. Tap a part to name it." : "Drag to turn. Scroll to zoom. Right-drag to move. Point at a part to name it. Click a door to open it.";
+  tipEl = document.createElement("span"); tipEl.className = "p3d-tip"; tipEl.setAttribute("role", "status");
+  root.append(bar, hint, tipEl);
 }
 function syncDoorBtn(){
   const any = doors.some((d) => d.userData.target === 1); doorsOpen = any;
@@ -300,7 +365,13 @@ function fitDistance(){ const a = camera.aspect; return a < 1 ? 1 + (1 - a) * 1.
 function resetView(animate){
   const to = HOME.pos.clone().sub(HOME.target).multiplyScalar(fitDistance()).add(HOME.target);
   if (!animate){ camera.position.copy(to); controls.target.copy(HOME.target); return; }
-  fly = { t: 0, p0: camera.position.clone(), p1: to, t0: controls.target.clone() };
+  fly = { t: 0, p0: camera.position.clone(), p1: to, t0: controls.target.clone(), t1: HOME.target.clone() };
+}
+const REAR = { pos: new THREE.Vector3(.55, .62, -1.75), target: new THREE.Vector3(0, .22, -.46) };
+function rearView(){
+  userMoved = true; root.classList.add("used");
+  const to = REAR.pos.clone().sub(REAR.target).multiplyScalar(camera.aspect < 1 ? 1.5 : 1).add(REAR.target);
+  fly = { t: 0, p0: camera.position.clone(), p1: to, t0: controls.target.clone(), t1: REAR.target.clone() };
 }
 
 /* ---------- loop ---------- */
@@ -325,7 +396,7 @@ function tick(now){
   // camera fly-back
   if (fly){
     fly.t = Math.min(1, fly.t + dt / .9); const e = ease(fly.t);
-    camera.position.lerpVectors(fly.p0, fly.p1, e); controls.target.lerpVectors(fly.t0, HOME.target, e);
+    camera.position.lerpVectors(fly.p0, fly.p1, e); controls.target.lerpVectors(fly.t0, fly.t1, e);
     if (fly.t >= 1) fly = null; busy = true;
   }
   // slow turntable until the visitor takes over
@@ -336,25 +407,50 @@ function tick(now){
   if (busy || now - idleSince < 400) requestAnimationFrame(tick); else running = false;
 }
 
-function draw(){ if (composer) composer.render(); else renderer.render(scene, camera); }
+function draw(){ if (composer) composer.render(); else renderer.render(scene, camera); placeLabels(); }
 
 /* ---------- picking doors ---------- */
+function partName(o, point){
+  if (o.userData.part) return o.userData.part;
+  const lp = podGroup.worldToLocal(point.clone());
+  if (o.material && o.material.color && o.material.color.getHex() === 0x0b0b0b) return "Levelling foot";
+  if (lp.y > 1.3) return "Lift-up roof";
+  if (Math.abs(lp.x) > 1.205) return "Side panel";
+  if (lp.z < -.40) return "Back panel";
+  if (lp.y < .072) return "Plinth";
+  return "Cabinet interior";
+}
 function picker(){
-  const ray = new THREE.Raycaster(), p = new THREE.Vector2(); let down = null;
-  const hit = (e) => {
+  const ray = new THREE.Raycaster(), p = new THREE.Vector2(); let down = null, tipTimer = 0;
+  const cast = (e) => {
     const r = renderer.domElement.getBoundingClientRect();
     p.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
     ray.setFromCamera(p, camera);
-    const h = ray.intersectObjects(doors, true)[0]; return h && h.object.userData.door;
+    return ray.intersectObject(podGroup, true).find((h) => h.object.visible && h.object.isMesh);
+  };
+  const tip = (e, h) => {
+    if (!h){ tipEl.classList.remove("on"); return; }
+    const r = root.getBoundingClientRect();
+    tipEl.textContent = partName(h.object, h.point);
+    tipEl.style.transform = "translate(" + (e.clientX - r.left + 14).toFixed(0) + "px," + (e.clientY - r.top - 34).toFixed(0) + "px)";
+    tipEl.classList.add("on");
   };
   const el = renderer.domElement;
-  el.addEventListener("pointerdown", (e) => { down = [e.clientX, e.clientY]; });
+  el.addEventListener("pointerdown", (e) => { down = [e.clientX, e.clientY]; tipEl.classList.remove("on"); });
   el.addEventListener("pointerup", (e) => {
     if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return;
-    const d = hit(e); if (!d) return;
+    const h = cast(e);
+    if (touch){ tip(e, h); clearTimeout(tipTimer); tipTimer = setTimeout(() => tipEl.classList.remove("on"), 2200); }
+    const d = h && h.object.userData.door; if (!d) return;
     d.userData.target = d.userData.target ? 0 : 1; syncDoorBtn(); kick();
   });
-  if (!touch) el.addEventListener("pointermove", (e) => { if (e.buttons) return; el.style.cursor = hit(e) ? "pointer" : "grab"; });
+  if (!touch){
+    el.addEventListener("pointermove", (e) => {
+      if (e.buttons){ tipEl.classList.remove("on"); return; }
+      const h = cast(e); tip(e, h); el.style.cursor = h && h.object.userData.door ? "pointer" : "grab";
+    });
+    el.addEventListener("pointerleave", () => tipEl.classList.remove("on"));
+  }
 }
 
 /* ---------- setup ---------- */
@@ -399,10 +495,10 @@ function init(){
   Object.assign(key.shadow.camera, { left: -3, right: 3, top: 3, bottom: -2, near: 1, far: 15 });
   scene.add(key, new THREE.HemisphereLight(0xf6f8ff, 0xcfc8bb, .35));
 
-  const m = mats(); const pod = build(m); scene.add(pod, floor());
+  const m = mats(); const pod = build(m); podGroup = pod; dimGroup = dims(); scene.add(pod, floor(), dimGroup);
 
   controls = new OrbitControls(camera, renderer.domElement);
-  Object.assign(controls, { enableDamping: true, dampingFactor: .08, minDistance: 2.2, maxDistance: 9, maxPolarAngle: Math.PI / 2 - .04, autoRotateSpeed: .6, screenSpacePanning: true, panSpeed: .8 });
+  Object.assign(controls, { enableDamping: true, dampingFactor: .08, minDistance: 1.3, maxDistance: 9, maxPolarAngle: Math.PI / 2 - .04, autoRotateSpeed: .6, screenSpacePanning: true, panSpeed: .8 });
   controls.addEventListener("start", () => { userMoved = true; root.classList.add("used"); kick(); });
   controls.addEventListener("change", () => { idleSince = performance.now(); kick(); });
 
@@ -431,6 +527,10 @@ export function mount(stage){
   if (!root) init();
   stage.insertBefore(root, stage.firstChild);
   kick();
+}
+export function setLabels(width, depth){
+  if (dimLabels[0]) dimLabels[0].el.textContent = width;
+  if (dimLabels[1]) dimLabels[1].el.textContent = depth;
 }
 export function setColors(pod, cab){
   if (!root || !renderer) return;

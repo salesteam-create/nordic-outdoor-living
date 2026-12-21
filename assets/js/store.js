@@ -348,7 +348,7 @@ function show(i, user){
     stage.insertAdjacentHTML("afterbegin", '<p class="p3d-load">Loading 3D view</p>');
     load3d().then(function(mod){
       $$(".p3d-load", stage).forEach(function(n){ n.remove(); });
-      if (MEDIA[cur].m3d){ mod.mount(stage); mod.setColors(st.pod, st.cabinets); }
+      if (MEDIA[cur].m3d){ mod.mount(stage); mod.setColors(st.pod, st.cabinets); mod.setLabels(units("8 ft 6 in wide"), units("3 ft deep")); }
     }).catch(function(){ $$(".p3d-load", stage).forEach(function(n){ n.textContent = "The 3D view could not load."; }); });
   }
   else if (m.video){
