@@ -881,5 +881,22 @@ track("view_item", { value: P.price });
   addEventListener("scroll", upd, { passive:true }); upd();
 })();
 
+/* Home: interactive 3D POD in place of a photo, loaded when it comes near the screen */
+(function(){
+  var el = $("[data-pod3d]"); if (!el) return;
+  var go = function(){
+    el.insertAdjacentHTML("afterbegin", '<p class="p3d-load">Loading 3D view</p>');
+    import(new URL("assets/js/pod3d.js", document.baseURI).href).then(function(mod){
+      $$(".p3d-load", el).forEach(function(n){ n.remove(); });
+      mod.mount(el, { embed: true }); mod.setColors("gray", "white"); mod.setLabels(units("8 ft 6 in wide"), units("3 ft deep"));
+      var fb = $("img", el); if (fb) fb.remove();
+      track("home_3d_view", {});
+    }).catch(function(){ $$(".p3d-load", el).forEach(function(n){ n.remove(); }); });
+  };
+  if (!("IntersectionObserver" in window)) return go();
+  var io3 = new IntersectionObserver(function(en){ if (en[0].isIntersecting){ io3.disconnect(); go(); } }, { rootMargin: "300px 0px" });
+  io3.observe(el);
+})();
+
 unitsIn(document.body);
 })();

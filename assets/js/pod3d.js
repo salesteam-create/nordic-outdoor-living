@@ -20,6 +20,7 @@ const touch = matchMedia("(pointer: coarse)").matches;
 
 let root, renderer, scene, camera, controls, composer = null, running = false, last = 0;
 let podGroup, dimGroup, dimLabels = [], tipEl, roof, struts = [], doors = [], podMats = [], cabMats = [], steelMats = [], ledMat, ledLight;
+let EMBED = false, onScreen = true;
 let roofOpen = true, roofT = 1, doorsOpen = false, idleSince = 0, userMoved = false;
 const ROOF_OPEN = -1.72, ROOF_CLOSED = 0, HINGE = new THREE.Vector3(0, 1.4, .50), FLAP = .59;
 
@@ -352,7 +353,7 @@ function ui(){
     kick();
   });
   const hint = document.createElement("p"); hint.className = "p3d-hint";
-  hint.textContent = touch ? "Drag to turn. Pinch to zoom. Tap a part to name it." : "Drag to turn. Scroll to zoom. Right-drag to move. Point at a part to name it. Click a door to open it.";
+  hint.textContent = EMBED ? (touch ? "Swipe sideways to turn. Tap a door to open it." : "Drag to turn. Point at a part to name it. Click a door to open it.") : touch ? "Drag to turn. Pinch to zoom. Tap a part to name it." : "Drag to turn. Scroll to zoom. Right-drag to move. Point at a part to name it. Click a door to open it.";
   tipEl = document.createElement("span"); tipEl.className = "p3d-tip"; tipEl.setAttribute("role", "status");
   root.append(bar, hint, tipEl);
 }
@@ -364,7 +365,7 @@ function syncDoorBtn(){
 /* ---------- camera ---------- */
 const HOME = { pos: new THREE.Vector3(2.5, 1.85, 5.6), target: new THREE.Vector3(0, .68, 0) };
 let fly = null;
-function fitDistance(){ const a = camera.aspect; return a < 1 ? 1 + (1 - a) * 1.6 : a > 1.4 ? .85 : 1; }
+function fitDistance(){ const a = camera.aspect; return 1.12 * (a < 1 ? 1 + (1 - a) * 1.6 : a > 1.4 ? .85 : 1); }
 function resetView(animate){
   const to = HOME.pos.clone().sub(HOME.target).multiplyScalar(fitDistance()).add(HOME.target);
   if (!animate){ camera.position.copy(to); controls.target.copy(HOME.target); return; }
@@ -381,7 +382,7 @@ function rearView(){
 const ease = (t) => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 function kick(){ if (!running && root.isConnected){ running = true; last = performance.now(); requestAnimationFrame(tick); } }
 function tick(now){
-  if (!root.isConnected){ running = false; return; }
+  if (!root.isConnected || !onScreen){ running = false; return; }
   const dt = Math.min(.05, (now - last) / 1000); last = now;
   let busy = false;
   // roof
@@ -502,6 +503,7 @@ function init(){
 
   controls = new OrbitControls(camera, renderer.domElement);
   Object.assign(controls, { enableDamping: true, dampingFactor: .08, minDistance: 1.3, maxDistance: 9, maxPolarAngle: Math.PI / 2 - .04, autoRotateSpeed: .6, screenSpacePanning: true, panSpeed: .8 });
+  if (EMBED){ controls.enableZoom = false; controls.enablePan = false; renderer.domElement.style.touchAction = "pan-y"; }
   controls.addEventListener("start", () => { userMoved = true; root.classList.add("used"); kick(); });
   controls.addEventListener("change", () => { idleSince = performance.now(); kick(); });
 
@@ -526,8 +528,11 @@ function init(){
   ui(); picker();
 }
 
-export function mount(stage){
-  if (!root) init();
+export function mount(stage, opts){
+  if (!root){
+    EMBED = !!(opts && opts.embed); init();
+    if ("IntersectionObserver" in window) new IntersectionObserver((en) => { onScreen = en[0].isIntersecting; if (onScreen) kick(); }).observe(root);
+  }
   stage.insertBefore(root, stage.firstChild);
   kick();
 }
