@@ -10,7 +10,7 @@ import { EffectComposer } from "../vendor/three/jsm/postprocessing/EffectCompose
 import { RenderPass } from "../vendor/three/jsm/postprocessing/RenderPass.js";
 import { GTAOPass } from "../vendor/three/jsm/postprocessing/GTAOPass.js";
 import { OutputPass } from "../vendor/three/jsm/postprocessing/OutputPass.js";
-const HDR = (n) => new URL("../vendor/hdri/" + n + ".exr", import.meta.url).href; // Poly Haven light maps, CC0
+const HDR = (n) => import("../vendor/hdri/" + n + ".js").then((m) => m.default); // Poly Haven light maps (CC0) as EXR data URIs
 const BG = 0xe9e8e3;
 
 const SHADE = { gray: 0x2e3033, white: 0xeeece7 };
@@ -378,9 +378,9 @@ function init(){
   const pm = new THREE.PMREMGenerator(renderer);
   // soft studio light for the whole scene; a higher-contrast room for the stainless, so it reads as metal, not white
   const exr = new EXRLoader();
-  exr.load(HDR("studio"), (t) => { t.mapping = THREE.EquirectangularReflectionMapping; scene.environment = pm.fromEquirectangular(t).texture; t.dispose(); kick(); });
-  exr.load(HDR("warehouse"), (t) => { t.mapping = THREE.EquirectangularReflectionMapping; const e = pm.fromEquirectangular(t).texture; t.dispose();
-    steelMats.forEach((mt) => { mt.envMap = e; mt.needsUpdate = true; }); kick(); });
+  HDR("studio").then((u) => exr.load(u, (t) => { t.mapping = THREE.EquirectangularReflectionMapping; scene.environment = pm.fromEquirectangular(t).texture; t.dispose(); kick(); }));
+  HDR("warehouse").then((u) => exr.load(u, (t) => { t.mapping = THREE.EquirectangularReflectionMapping; const e = pm.fromEquirectangular(t).texture; t.dispose();
+    steelMats.forEach((mt) => { mt.envMap = e; mt.needsUpdate = true; }); kick(); }));
 
   camera = new THREE.PerspectiveCamera(30, 1, .05, 60);
   const key = new THREE.DirectionalLight(0xfff3e4, 1.9); key.position.set(3.2, 6.5, 4.2); key.castShadow = true;
