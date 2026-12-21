@@ -496,6 +496,22 @@ sup{font-size:.32em;vertical-align:top;position:relative;top:.35em;margin-left:.
 .thumb.dark img{object-fit:contain}
 .thumb[aria-pressed="true"]{box-shadow:0 0 0 2px var(--ink)}
 .thumb .play{position:absolute;inset:0;display:grid;place-items:center}
+.thumb .t3d{position:absolute;inset:0;padding:22%;color:var(--ink)}
+.thumb .t3d-l{position:absolute;left:0;right:0;bottom:9%;font-size:.62rem;font-weight:600;letter-spacing:.06em;text-align:center}
+.stage.is3d{background:radial-gradient(120% 90% at 50% 35%,#f4f4f1 0,#e4e4de 70%)}
+.p3d{position:absolute;inset:0}
+.p3d canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:none;outline:0}
+.p3d canvas:active{cursor:grabbing}
+.p3d-load,.p3d-fail{position:absolute;inset:0;display:grid;place-items:center;margin:0;font-size:.85rem;color:var(--muted)}
+.p3d-ui{position:absolute;left:1rem;bottom:1rem;z-index:2;display:flex;gap:.4rem;flex-wrap:wrap;max-width:calc(100% - 8rem)}
+.p3d-btn{height:42px;padding:0 1rem;border:0;border-radius:999px;background:rgba(255,255,255,.92);color:var(--ink);font:inherit;font-size:.8rem;font-weight:500;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.06);transition:background .2s}
+.p3d-btn:hover{background:#fff}
+.p3d-btn:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.p3d-ico{width:42px;padding:0;display:grid;place-items:center}
+.p3d-ico svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.p3d-hint{position:absolute;right:1rem;top:1rem;z-index:2;margin:0;max-width:15rem;padding:.4rem .75rem;border-radius:10px;background:rgba(255,255,255,.8);font-size:.72rem;line-height:1.35;color:var(--ink-2);text-align:right;transition:opacity .6s;pointer-events:none}
+.p3d.used .p3d-hint{opacity:0}
+@media (max-width:600px){.p3d-btn{height:38px;padding:0 .8rem;font-size:.75rem}.p3d-ico{width:38px}.p3d-ui{left:.7rem;bottom:.7rem}.p3d-hint{right:.7rem;top:.7rem;max-width:56%}.p3d-ui{right:.7rem;max-width:none}.stage.is3d .snav{display:none}}
 .thumb .play .ico{width:22px;height:22px;padding:5px;border-radius:50%;background:rgba(255,255,255,.92);color:var(--ink);box-sizing:content-box}
 .stage{position:relative;aspect-ratio:1/1;border-radius:var(--r);overflow:hidden;background:var(--card)}
 .stage.dark{background:#000}

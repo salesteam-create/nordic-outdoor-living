@@ -62,6 +62,7 @@ var STEPS = [
 ];
 var MEDIA = [
   { src:"assets/pods/good.jpg", label:"The POD" },
+  { m3d:true, label:"3D view" },
   { video:true, src:"assets/video/hero-poster.jpg", label:"In the garden" },
   { src:"assets/frames/29.webp", label:"Open", dark:true },
   { src:"assets/frames/00.webp", label:"Closed", dark:true },
@@ -327,7 +328,8 @@ function renderIncluded(){
   }).join("");
 }
 if ($("#stage")){
-var stage = $("#stage"), thumbs = $("#thumbs"), cur = 0;
+var stage = $("#stage"), thumbs = $("#thumbs"), cur = 0, mod3d = null;
+function load3d(){ return mod3d || (mod3d = import(new URL("assets/js/pod3d.js", document.baseURI).href)); }
 function plan(){
   return '<svg class="plan" viewBox="0 0 600 420" role="img" aria-label="Top-down footprint: 8 ft 6 in wide, 3 ft deep, with 3 ft clear in front">' +
     '<rect x="100" y="120" width="400" height="160" rx="4" fill="#141414"/>' +
@@ -340,9 +342,17 @@ var plan0 = plan; plan = function(){ return units(plan0()); };
 function show(i, user){
   cur = (i + MEDIA.length) % MEDIA.length;
   var m = MEDIA[cur];
-  $$("img,video,svg.plan", stage).forEach(function(n){ n.remove(); });
+  $$("img,video,svg.plan,.p3d,.p3d-load", stage).forEach(function(n){ n.remove(); });
   stage.classList.toggle("dark", !!m.dark);
+  stage.classList.toggle("is3d", !!m.m3d);
   if (m.plan) stage.insertAdjacentHTML("afterbegin", plan());
+  else if (m.m3d){
+    stage.insertAdjacentHTML("afterbegin", '<p class="p3d-load">Loading 3D view</p>');
+    load3d().then(function(mod){
+      $$(".p3d-load", stage).forEach(function(n){ n.remove(); });
+      if (MEDIA[cur].m3d){ mod.mount(stage); mod.setColors(st.pod, st.cabinets); }
+    }).catch(function(){ $$(".p3d-load", stage).forEach(function(n){ n.textContent = "The 3D view could not load."; }); });
+  }
   else if (m.video){
     var v = document.createElement("video");
     v.muted = true; v.loop = true; v.playsInline = true; v.setAttribute("playsinline", ""); v.poster = m.src;
@@ -356,7 +366,8 @@ function show(i, user){
   if (user) track("gallery_view", { item: m.label });
 }
 thumbs.innerHTML = MEDIA.map(function(m, i){
-  var inner = m.plan ? '<svg viewBox="0 0 60 60" aria-hidden="true"><rect width="60" height="60" fill="#fff"/><rect x="10" y="18" width="40" height="14" fill="#141414"/><rect x="10" y="32" width="40" height="12" fill="none" stroke="#141414" stroke-dasharray="2 2" stroke-opacity=".5"/></svg>'
+  var inner = m.m3d ? '<svg class="t3d" viewBox="0 0 60 60" aria-hidden="true"><path d="M30 13l15 8.5v17L30 47l-15-8.5v-17z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M15 21.5L30 30l15-8.5M30 30v17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><b class="t3d-l">3D</b>'
+    : m.plan ? '<svg viewBox="0 0 60 60" aria-hidden="true"><rect width="60" height="60" fill="#fff"/><rect x="10" y="18" width="40" height="14" fill="#141414"/><rect x="10" y="32" width="40" height="12" fill="none" stroke="#141414" stroke-dasharray="2 2" stroke-opacity=".5"/></svg>'
     : '<img src="' + m.src + '" alt="" loading="lazy">' + (m.video ? '<span class="play">' + ICO("i-play") + '</span>' : "");
   return '<button type="button" class="thumb' + (m.dark ? " dark" : "") + '" aria-label="' + m.label + '">' + inner + '</button>';
 }).join("");
@@ -395,6 +406,7 @@ $("#info").addEventListener("click", function(e){
   if (k === "addon"){ if (st.addons[v]) delete st.addons[v]; else st.addons[v] = true; track(st.addons[v] ? "add_to_cart" : "remove_from_cart", { item:v }); }
   else { st[k] = v; track("option_select", { option:k, value:v }); }
   renderOptions();
+  if (mod3d && (k === "pod" || k === "cabinets")) mod3d.then(function(mod){ mod.setColors(st.pod, st.cabinets); });
   var again = $('[data-k="' + k + '"][data-v="' + v + '"]', $("#info")); if (again) again.focus({ preventScroll:true });
 });
 renderOptions();
