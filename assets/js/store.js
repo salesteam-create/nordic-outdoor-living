@@ -56,8 +56,8 @@ var DETAILS = [
 ];
 var STEPS = [
   { n:"01", k:"Order now", t:"Place your order", img:"assets/pods/good.jpg", d:"Choose your pod and cabinet colors, then order online. Payment is taken in full when you order." },
-  { n:"02", k:"Order confirmation", t:"We confirm the details", img:"assets/video/hero-poster.jpg", d:"We confirm your order and send a spec sheet and utilities checklist. Need help? Reply to the confirmation and we'll get back to you." },
-  { n:"03", k:"Delivery", t:"Flat-packed to your door", img:"assets/photos/build.jpg", d:"It ships flat-packed, with the appliances boxed separately." },
+  { n:"02", k:"Order confirmation", t:"We confirm the details", img:"assets/photos/closed-lawn.jpg", d:"We confirm your order and send a spec sheet and utilities checklist. Need help? Reply to the confirmation and we'll get back to you." },
+  { n:"03", k:"Delivery", t:"Flat-packed to your door", img:"assets/photos/delivery.jpg", d:"It ships flat-packed, with the appliances boxed separately." },
   { n:"04", k:"Setup and cook", t:"Set it up and light it", img:"assets/photos/life-3.jpg", d:"Put it together yourself or book a recommended installer. Connect at the rear panel, lift the roof and cook." }
 ];
 var MEDIA = [
@@ -199,15 +199,15 @@ $$(".arrows").forEach(function(a){
     var size = 100 * (W - 2 * Math.max(12, W * .02)) / word.offsetWidth;
     size = Math.min(size, H * .5 / .74);
     word.style.fontSize = size.toFixed(1) + "px";
-    // the drawing, its labels and dimension lines (about 1000 x 670 photo px around 1017, 503) fit the space under the headline
+    // the drawing, its labels and dimension lines (about 1000 x 670 photo px around 995, 530) fit the space under the headline
     var zone = top.offsetTop + top.offsetHeight + 20, aw = Math.min(W * .86, W - 32), ah = H - zone - 20;
     var u = Math.min(aw / 1000, ah / 670);
     sketch.style.setProperty("--lf", Math.max(21, 10.5 / (u * SK)).toFixed(1) + "px"); // labels stay readable on small screens
-    L = { W:W, H:H, capH:size * .72, u:u, x:W / 2 - 1017 * u, y:zone + ah / 2 - 503 * u, w:IW * u, h:IH * u, mob:W < 860 };
+    L = { W:W, H:H, capH:size * .72, u:u, x:W / 2 - 995 * u, y:zone + ah / 2 - 530 * u, w:IW * u, h:IH * u, mob:W < 860 };
     // phones: the wide photo settles at the top, tall enough to show the whole POD; the card sits below on a dark panel
     L.fh = L.mob ? Math.min(H - 300, Math.round(W * IH / 760)) : H;
     var sinkT = $("text", labs[1]); // on a phone the sink label starts right of the roof post instead of centring on the tap
-    sinkT.setAttribute("x", L.mob ? 206 : 281); sinkT.setAttribute("text-anchor", L.mob ? "start" : "middle");
+    sinkT.setAttribute("x", L.mob ? 222 : 297); sinkT.setAttribute("text-anchor", L.mob ? "start" : "middle");
     // overview: on desktop the POD sits right of centre, clear of the card
     OV.fx = L.mob ? 1000 : 880;
     if (sel < 0 && !anim) cam = OV;
