@@ -7,8 +7,8 @@
 var P = {
   name: "NOL Outdoor Kitchen POD",
   price: 12300,
-  shades: [ { id:"white", name:"White", hex:"#ECE7DF" }, { id:"gray", name:"Anthracite Grey", hex:"#56595C" } ],
-  finish: [ { id:"pod", name:"Pod", def:"gray" }, { id:"cabinets", name:"Cabinets", def:"white" } ],
+  shades: [ { id:"gray", name:"Anthracite Grey", hex:"#3E4044" }, { id:"white", name:"White", hex:"#F1EFEA" } ],
+  finish: [ { id:"pod", name:"POD", def:"gray" }, { id:"cabinets", name:"Cabinet doors", def:"white" } ],
   cooking: [
     { id:"bbq",     name:"BBQ",        full:"Stainless BBQ",        delta:0,   img:"assets/parts/bbq.jpg" },
     { id:"griddle", name:"Griddle",    full:"Stainless griddle",    delta:390, img:"assets/parts/griddle.jpg" },
@@ -368,8 +368,8 @@ show(0);
 
 function renderOptions(){
   $("#finish").innerHTML = P.finish.map(function(f){
-    return '<div class="fin-row" role="radiogroup" aria-label="' + f.name + '"><span class="fin-name">' + f.name + '<small>' + byId(P.shades, st[f.id]).name + '</small></span><div class="sw">' +
-      P.shades.map(function(s){ return '<button type="button" role="radio" aria-checked="' + (st[f.id] === s.id) + '" data-k="' + f.id + '" data-v="' + s.id + '" style="--c:' + s.hex + '"><span class="sr-only">' + s.name + '</span></button>'; }).join("") + '</div></div>';
+    return '<div class="fin-row" role="radiogroup" aria-label="' + f.name + '"><p class="fin-name"><span>' + f.name + '</span><small>' + byId(P.shades, st[f.id]).name + '</small></p><div class="sw">' +
+      P.shades.map(function(s){ return '<button type="button" role="radio" aria-checked="' + (st[f.id] === s.id) + '" data-k="' + f.id + '" data-v="' + s.id + '" style="--c:' + s.hex + '"><i aria-hidden="true"></i>' + s.name + '</button>'; }).join("") + '</div></div>';
   }).join("");
   if ($("#cook")) $("#cook").innerHTML = P.cooking.map(function(c){
     return '<button type="button" role="radio" aria-checked="' + (st.cook === c.id) + '" data-k="cook" data-v="' + c.id + '"><img src="' + c.img + '" alt="" loading="lazy"><b>' + c.name + '</b><small>' + (c.delta ? "+" + money(c.delta) : "Included") + '</small></button>';

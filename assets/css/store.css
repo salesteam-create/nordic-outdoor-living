@@ -512,12 +512,18 @@ sup{font-size:.32em;vertical-align:top;position:relative;top:.35em;margin-left:.
 .opt-head{display:flex;align-items:baseline;gap:.6rem;margin-bottom:.8rem;font-weight:500;font-size:.9rem}
 .opt-head small{font-weight:400;color:var(--muted);font-size:.84rem}
 .fine{font-size:.8rem;color:var(--muted);margin-top:.7rem}
-.fin-row{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.35rem 0}
-.fin-name{font-size:.9rem}
-.fin-name small{margin-left:.5rem;color:var(--muted)}
-.sw{display:flex;gap:.5rem}
-.sw button{width:38px;height:38px;border-radius:50%;border:0;padding:0;background:var(--c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.14);transition:box-shadow .3s}
-.sw button[aria-checked="true"]{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
+.opt-card{background:var(--card-2);border-radius:var(--r-sm);padding:clamp(1.1rem,2.4vw,1.5rem);border-bottom:0;margin:1rem 0}
+.opt-title{font-size:1.2rem;font-weight:500;letter-spacing:-.01em;margin:0 0 1.1rem}
+.fin-row+.fin-row{margin-top:1.1rem;padding-top:1.1rem;border-top:1px solid var(--line)}
+.fin-name{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;margin:0 0 .75rem;font-size:.95rem}
+.fin-name small{font-size:.95rem;color:var(--muted)}
+.sw{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+.sw button{display:flex;align-items:center;gap:.75rem;min-height:56px;padding:.6rem 1rem;border:1px solid var(--line);border-radius:14px;background:var(--card-2);color:var(--ink);font:inherit;font-size:.95rem;text-align:left;cursor:pointer;transition:border-color .2s,box-shadow .2s}
+.sw button:hover{border-color:var(--line-2)}
+.sw button i{flex:none;width:28px;height:28px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.sw button[aria-checked="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.sw button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+@media (max-width:480px){.sw{gap:.5rem}.sw button{gap:.55rem;padding:.55rem .7rem;font-size:.9rem;white-space:nowrap}.sw button i{width:24px;height:24px}}
 .cook-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.5rem}
 .cook-grid button{display:grid;gap:.1rem;padding:.4rem .4rem .55rem;border:1px solid transparent;border-radius:12px;background:var(--card);text-align:left;transition:border-color .3s}
 .cook-grid img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;margin-bottom:.35rem}
