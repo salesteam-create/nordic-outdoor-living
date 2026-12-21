@@ -483,6 +483,7 @@ sup{font-size:.32em;vertical-align:top;position:relative;top:.35em;margin-left:.
 
 /* ---------- Product page ---------- */
 .buy{padding-top:clamp(1.5rem,3vw,2.5rem)}
+.pdp-top{padding-bottom:clamp(1rem,2vw,1.5rem)}
 .crumbs{display:flex;gap:.5rem;font-size:.8rem;color:var(--muted);margin-bottom:1.2rem}
 .crumbs a:hover{color:var(--ink)}
 .crumbs [aria-current]{color:var(--ink)}
@@ -618,7 +619,7 @@ sup{font-size:.32em;vertical-align:top;position:relative;top:.35em;margin-left:.
 .ticks{list-style:none;margin:0;padding:0;display:grid;gap:.45rem}
 .ticks li{display:flex;gap:.55rem}
 .ticks .ico{width:16px;height:16px;margin-top:.25rem;color:var(--green-2)}
-.hl-band{padding:clamp(3rem,6vw,5rem) 0 0}
+.hl-band{padding:clamp(1.5rem,3vw,2.5rem) 0 0}
 .hl-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--gut)}
 .hl-grid > div{display:flex;flex-direction:column;gap:.25rem;min-height:170px;padding:1.2rem 1.3rem;border-radius:var(--r-sm);background:var(--card)}
 .hl-grid .ico{width:22px;height:22px;color:var(--green-2);margin-bottom:auto}
@@ -680,6 +681,7 @@ sup{font-size:.32em;vertical-align:top;position:relative;top:.35em;margin-left:.
 .xp.static .xp-pin{position:relative;top:0;height:auto;padding:clamp(4rem,8vw,6rem) 0}
 .xp.static .xp-fig{height:auto;aspect-ratio:3/2}
 .spec-table{padding-top:clamp(.5rem,1.5vw,1.25rem)}
+.xp[hidden] + .spec-table{padding-top:clamp(3rem,6vw,5rem)}
 .spec-cols{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:clamp(1.5rem,3vw,3rem)}
 .spec-cols h3{font-size:1.3rem}
 .spec-cols .kv{column-count:2;column-gap:3rem;display:block}
