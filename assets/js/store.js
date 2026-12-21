@@ -7,7 +7,7 @@
 var P = {
   name: "NOL Outdoor Kitchen POD",
   price: 12300,
-  shades: [ { id:"white", name:"White", hex:"#ECE7DF" }, { id:"gray", name:"Gray", hex:"#56595C" } ],
+  shades: [ { id:"white", name:"White", hex:"#ECE7DF" }, { id:"gray", name:"Anthracite Grey", hex:"#56595C" } ],
   finish: [ { id:"pod", name:"Pod", def:"gray" }, { id:"cabinets", name:"Cabinets", def:"white" } ],
   cooking: [
     { id:"bbq",     name:"BBQ",        full:"Stainless BBQ",        delta:0,   img:"assets/parts/bbq.jpg" },
@@ -30,10 +30,10 @@ var P = {
     ["Garden hose (optional)", "Two 1/2 in PEX-to-hose connectors included"]
   ],
   specs: [
-    ["Size (approx.)", "10 ft W x 7.5 ft H x 4 ft D"],
+    ["Size (approx.)", "8 ft 6 in W x 3 ft D. Height to be confirmed"],
     ["Roof", "Lifts by hand on gas struts, closes weather-tight"],
     ["Countertop", "One countertop, over the fridge"],
-    ["Colors", "Pod in gray or white. Cabinets in gray or white. Mix them as you like"],
+    ["Colors", "Pod in Anthracite Grey or White. Cabinets in Anthracite Grey or White. Mix them as you like"],
     ["Materials", "Extruded aluminum pod and cabinets. Stainless steel grill, sink and fridge"],
     ["Setup", "Install it yourself, or book a recommended installation partner"],
     ["Clearance", "About 3 ft in front to open and cook"],
@@ -85,7 +85,9 @@ var METRIC = (function(){
 })();
 function units(t){
   if (!METRIC || !t) return t;
-  return t.replace(/(\d+(?:\.\d+)?) ft\b/g, function(_, n){ var m = n * .3048; return parseFloat(m.toFixed(m < 1 ? 1 : 2)) + " m"; })
+  return t.replace(/(\d+) ft (\d+) in\b/g, function(_, f, i){ return Math.round((f * 12 + +i) * 2.54 / 5) * 5 + " cm"; })
+          .replace(/\b3 ft (D\b|deep)/g, "92 cm $1").replace(/x 3 ft\b/g, "x 92 cm")
+          .replace(/(\d+(?:\.\d+)?) ft\b/g, function(_, n){ var m = n * .3048; return m < 1.5 ? Math.round(m * 20) * 5 + " cm" : parseFloat(m.toFixed(m < 1 ? 1 : 2)) + " m"; })
           .replace(/(\d{2,}) in\b/g, function(_, n){ return Math.round(n * 2.54) + " cm"; });
 }
 function unitsIn(root){
@@ -314,7 +316,7 @@ function renderIncluded(){
   var g = $("#incGrid"); if (!g) return;
   var ck = byId(P.cooking, st.cook);
   var items = [
-    { img:"assets/frames/00.webp", dark:true, t:"Pod with hinged roof", d:"Gray or white. The roof hinges open by hand on gas struts." },
+    { img:"assets/frames/00.webp", dark:true, t:"Pod with hinged roof", d:"Anthracite Grey or White. The roof hinges open by hand on gas struts." },
     { img:"assets/parts/sink-cabinet.jpg", t:"Sink cabinet", d:"Stainless sink, faucet, plumbing kit and gray water tank." },
     { img:"assets/parts/bbq-cabinet.jpg", t:"BBQ cabinet", d:"Vented cooking slot with doors underneath." },
     { img:ck.img, t:ck.full, d:"Stainless steel, on propane, set into a vented cabinet." },
@@ -327,12 +329,12 @@ function renderIncluded(){
 if ($("#stage")){
 var stage = $("#stage"), thumbs = $("#thumbs"), cur = 0;
 function plan(){
-  return '<svg class="plan" viewBox="0 0 600 420" role="img" aria-label="Top-down footprint: 10 ft wide, 4 ft deep, with 3 ft clear in front">' +
+  return '<svg class="plan" viewBox="0 0 600 420" role="img" aria-label="Top-down footprint: 8 ft 6 in wide, 3 ft deep, with 3 ft clear in front">' +
     '<rect x="100" y="120" width="400" height="160" rx="4" fill="#141414"/>' +
     '<rect x="100" y="280" width="400" height="120" rx="4" fill="#141414" fill-opacity=".05" stroke="#141414" stroke-opacity=".4" stroke-dasharray="6 6"/>' +
     '<g font-family="Google Sans Flex, sans-serif" font-size="16" text-anchor="middle"><text x="300" y="205" fill="#fff">NOL POD</text>' +
-    '<text x="300" y="345" fill="#141414">About 3 ft to open and cook</text><text x="300" y="100" fill="#77736b">10 ft wide</text>' +
-    '<text x="520" y="205" fill="#77736b" text-anchor="start">4 ft deep</text></g></svg>';
+    '<text x="300" y="345" fill="#141414">About 3 ft to open and cook</text><text x="300" y="100" fill="#77736b">8 ft 6 in wide</text>' +
+    '<text x="520" y="205" fill="#77736b" text-anchor="start">3 ft deep</text></g></svg>';
 }
 var plan0 = plan; plan = function(){ return units(plan0()); };
 function show(i, user){
@@ -518,9 +520,8 @@ $("#reserveBtn").addEventListener("click", function(){
   /* overall sizes, drawn once the outline is complete (rear view: back, right side and top face the camera).
      Each: the measured line, two extension lines from the POD to it, the label and where it sits in screen px. */
   var DIMS = [
-    { a:[0, 60, 0], b:[120, 60, 0], ext:[[[0, 46, 0], [0, 64, 0]], [[120, 46, 0], [120, 64, 0]]], t:units("10 ft wide"), dx:0, dy:18, anchor:"middle" },
-    { a:[-16, 44, 0], b:[-16, 44, 88], ext:[[[-4, 44, 0], [-20, 44, 0]], [[-4, 44, 88], [-20, 44, 88]]], t:units("7.5 ft high"), dx:12, dy:4, anchor:"start" },
-    { a:[138, -14, 0], b:[138, 44, 0], ext:[[[124, -14, 0], [142, -14, 0]], [[124, 44, 0], [142, 44, 0]]], t:units("4 ft deep"), dx:-12, dy:4, anchor:"end" }
+    { a:[0, 60, 0], b:[120, 60, 0], ext:[[[0, 46, 0], [0, 64, 0]], [[120, 46, 0], [120, 64, 0]]], t:units("8 ft 6 in wide"), dx:0, dy:18, anchor:"middle" },
+    { a:[138, -14, 0], b:[138, 44, 0], ext:[[[124, -14, 0], [142, -14, 0]], [[124, 44, 0], [142, 44, 0]]], t:units("3 ft deep"), dx:-12, dy:4, anchor:"end" }
   ];
   var BY = {}; PARTS.forEach(function(pt){ BY[pt.id] = pt; });
 
