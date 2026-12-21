@@ -21,7 +21,7 @@ const touch = matchMedia("(pointer: coarse)").matches;
 let root, renderer, scene, camera, controls, composer = null, running = false, last = 0;
 let podGroup, dimGroup, dimLabels = [], tipEl, roof, struts = [], doors = [], podMats = [], cabMats = [], steelMats = [], ledMat, ledLight;
 let roofOpen = true, roofT = 1, doorsOpen = false, idleSince = 0, userMoved = false;
-const ROOF_OPEN = -0.12, ROOF_CLOSED = 0.405, HINGE = new THREE.Vector3(0, 1.4, -0.44);
+const ROOF_OPEN = -1.72, ROOF_CLOSED = 0, HINGE = new THREE.Vector3(0, 1.4, .50), FLAP = .59;
 
 /* ---------- procedural textures (generated once, tileable, sized in meters through world-space UVs) ---------- */
 function canvasTex(n, paint, color){
@@ -138,9 +138,10 @@ function build(m){
   // frame: side panels, plinth, back, back posts
   pod.add(B(-1.30, -1.21, 0, 1.0, -.46, .46, m.pod, .006), B(1.21, 1.30, 0, 1.0, -.46, .46, m.pod, .006));
   pod.add(B(-1.21, 1.21, 0, PL, -.40, .46, m.pod), B(-1.21, 1.21, 0, .02, -.46, -.40, m.pod, 0));
-  pod.add(B(-1.16, 1.16, PL, 1.40, -.46, -.42, m.pod, .002), B(-1.21, -1.16, PL, 1.0, -.46, -.42, m.pod, 0), B(1.16, 1.21, PL, 1.0, -.46, -.42, m.pod, 0));
+  pod.add(B(-1.21, 1.21, PL, 1.40, -.46, -.42, m.pod, .002));
   [[-1.25, -.4], [1.25, -.4], [-1.25, .4], [1.25, .4]].forEach(([x, z]) => { const f = cyl(.022, .012, m.rubber); f.position.set(x, -.002, z); pod.add(f); });
-  pod.add(B(-1.16, -1.10, .99, 1.38, -.44, -.39, m.pod), B(1.10, 1.16, .99, 1.38, -.44, -.39, m.pod));
+  // four corner posts on the side panels carry the fixed roof
+  [-1, 1].forEach((sx) => [[-.46, -.38], [.38, .46]].forEach(([z1, z2]) => pod.add(tag(B(sx > 0 ? 1.21 : -1.30, sx > 0 ? 1.30 : -1.21, .99, 1.40, z1, z2, m.pod, .004), "Roof post"))));
   // open cabinet boxes behind the doors: floor, back and partitions
   pod.add(B(-1.21, .556, PL, PL + .015, -.42, FZ, m.inside, 0), B(-1.21, .556, PL, CT, -.42, -.41, m.inside, 0));
   pod.add(B(-.29, -.282, PL, CT, -.41, FZ, m.inside, 0), B(.556, .561, PL, CT, -.41, FZ, m.inside, 0));
@@ -233,19 +234,21 @@ function build(m){
   door(-1.205, -.738, .074, .765, true, .47, .22, "Sink cabinet"); door(-.734, -.287, .074, .765, false, .47, .22, "Sink cabinet");
   door(-.281, .129, .074, .553, true, .35, .17, "BBQ cabinet"); door(.133, .556, .074, .553, false, .35, .17, "BBQ cabinet");
 
-  // roof on a hinge at the back, LED strip underneath, gas struts
+  // fixed roof over the back, LED strip under its front edge
+  const fixed = new THREE.Group();
+  fixed.add(B(-1.37, 1.37, 1.40, 1.445, -.48, .50, m.pod, .008), B(-1.3, 1.3, 1.394, 1.40, -.44, .46, m.blackMatte, 0));
+  pod.add(tag(fixed, "Fixed roof"));
+  pod.add(tag(B(-1.15, 1.15, 1.388, 1.396, .40, .412, m.led, 0), "LED light strip"));
+  ledLight = new THREE.RectAreaLight(0xffc98a, 5, 2.3, .06); ledLight.position.set(0, 1.385, .40); ledLight.rotation.x = -Math.PI / 2; pod.add(ledLight);
+  // the shutter: hinged at the front edge of the roof, hangs down to the countertop when closed
   roof = new THREE.Group(); roof.position.copy(HINGE);
-  const slab = B(-1.37, 1.37, 0, .045, -.02, 1.0, m.pod, .008); roof.add(slab);
-  roof.add(B(-1.37, 1.37, -.015, 0, .96, 1.0, m.pod, .003));
-  roof.add(B(-1.3, 1.3, -.006, 0, .03, .95, m.blackMatte, 0));
-  tag(roof, "Lift-up roof"); roof.add(tag(B(-1.15, 1.15, -.012, -.004, .9, .912, m.led, 0), "LED light strip"));
-  ledLight = new THREE.RectAreaLight(0xffc98a, 5, 2.3, .06); ledLight.position.set(0, -.02, .9); ledLight.rotation.x = -Math.PI / 2; roof.add(ledLight);
-  [-1, 1].forEach((sx) => { const hb = B(sx * 1.13 - .02, sx * 1.13 + .02, -.01, .03, -.03, .03, m.black, .003); roof.add(hb); });
-  pod.add(roof);
+  roof.add(B(-1.37, 1.37, -FLAP, 0, 0, .035, m.pod, .006), B(-1.3, 1.3, -FLAP + .03, -.02, -.004, 0, m.blackMatte, 0));
+  [-1, 1].forEach((sx) => roof.add(B(sx * 1.13 - .02, sx * 1.13 + .02, -.03, .0, -.012, 0, m.black, .003)));
+  pod.add(tag(roof, "Lift-up shutter"));
   [-1, 1].forEach((sx) => {
     const body = cyl(.012, 1, m.black, 16), rod = cyl(.005, 1, m.steel, 12);
-    const top = new THREE.Object3D(); top.position.set(sx * 1.255, -.01, .78); roof.add(top);
-    struts.push({ body, rod, a: new THREE.Vector3(sx * 1.255, .985, .1), top }); pod.add(tag(body, "Gas strut"), tag(rod, "Gas strut"));
+    const top = new THREE.Object3D(); top.position.set(sx * 1.185, -.40, -.02); roof.add(top);
+    struts.push({ body, rod, a: new THREE.Vector3(sx * 1.185, .92, 0), top }); pod.add(tag(body, "Gas strut"), tag(rod, "Gas strut"));
   });
   // rear utility panel: every connection comes in at one place on the back
   const brass = new THREE.MeshStandardMaterial({ color: 0xb98a3e, metalness: 1, roughness: .32 });
@@ -334,14 +337,14 @@ function floor(){
 function ui(){
   const bar = document.createElement("div"); bar.className = "p3d-ui";
   bar.innerHTML =
-    '<button type="button" class="p3d-btn" data-a="roof" aria-pressed="true">Close roof</button>' +
+    '<button type="button" class="p3d-btn" data-a="roof" aria-pressed="true">Close shutter</button>' +
     '<button type="button" class="p3d-btn" data-a="doors" aria-pressed="false">Open doors</button>' +
     '<button type="button" class="p3d-btn" data-a="dims" aria-pressed="true">Hide sizes</button>' +
     '<button type="button" class="p3d-btn" data-a="rear">Connections</button>' +
     '<button type="button" class="p3d-btn p3d-ico" data-a="reset" aria-label="Reset view"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5"/></svg></button>';
   bar.addEventListener("click", (e) => {
     const b = e.target.closest("button"); if (!b) return;
-    if (b.dataset.a === "roof"){ roofOpen = !roofOpen; b.textContent = roofOpen ? "Close roof" : "Open roof"; b.setAttribute("aria-pressed", String(roofOpen)); }
+    if (b.dataset.a === "roof"){ roofOpen = !roofOpen; b.textContent = roofOpen ? "Close shutter" : "Open shutter"; b.setAttribute("aria-pressed", String(roofOpen)); }
     if (b.dataset.a === "doors"){ doorsOpen = !doorsOpen; doors.forEach((d) => { d.userData.target = doorsOpen ? 1 : 0; }); syncDoorBtn(); }
     if (b.dataset.a === "reset") resetView(true);
     if (b.dataset.a === "rear") rearView();
@@ -414,7 +417,7 @@ function partName(o, point){
   if (o.userData.part) return o.userData.part;
   const lp = podGroup.worldToLocal(point.clone());
   if (o.material && o.material.color && o.material.color.getHex() === 0x0b0b0b) return "Levelling foot";
-  if (lp.y > 1.3) return "Lift-up roof";
+  if (lp.y > 1.3) return "Fixed roof";
   if (Math.abs(lp.x) > 1.205) return "Side panel";
   if (lp.z < -.40) return "Back panel";
   if (lp.y < .072) return "Plinth";
