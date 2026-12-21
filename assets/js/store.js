@@ -64,8 +64,6 @@ var MEDIA = [
   { src:"assets/pods/good.jpg", label:"The POD" },
   { m3d:true, label:"3D view" },
   { video:true, src:"assets/video/hero-poster.jpg", label:"In the garden" },
-  { src:"assets/frames/29.webp", label:"Open", dark:true },
-  { src:"assets/frames/00.webp", label:"Closed", dark:true },
   { src:"assets/photos/life-3.jpg", label:"On the patio" },
   { src:"assets/photos/life-1.jpg", label:"After dark" },
   { plan:true, label:"Footprint" }
