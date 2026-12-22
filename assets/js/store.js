@@ -595,8 +595,13 @@ $("#reserveBtn").addEventListener("click", function(){
   /* overall sizes, drawn once the outline is complete (rear view: back, right side and top face the camera).
      Each: the measured line, two extension lines from the POD to it, the label and where it sits in screen px. */
   var DIMS = [
-    { a:[0, 60, 0], b:[120, 60, 0], ext:[[[0, 46, 0], [0, 64, 0]], [[120, 46, 0], [120, 64, 0]]], t:units("8 ft 6 in wide"), dx:0, dy:18, anchor:"middle" },
+    { a:[0, 112, 0], b:[120, 112, 0], ext:[[[0, 46, 0], [0, 116, 0]], [[120, 46, 0], [120, 116, 0]]], t:units("8 ft 6 in wide"), dx:0, dy:18, anchor:"middle" },
     { a:[138, -14, 0], b:[138, 44, 0], ext:[[[124, -14, 0], [142, -14, 0]], [[124, 44, 0], [142, 44, 0]]], t:units("3 ft deep"), dx:-12, dy:4, anchor:"end" }
+  ];
+  // the same sizes once the drawing has turned to the front: width runs along the front edge
+  var DIMS_F = [
+    { a:[0, -28, 0], b:[120, -28, 0], ext:[[[0, -18, 0], [0, -32, 0]], [[120, -18, 0], [120, -32, 0]]], t:DIMS[0].t, dx:0, dy:18, anchor:"middle" },
+    { a:[138, -14, 0], b:[138, 44, 0], ext:[[[124, -14, 0], [142, -14, 0]], [[124, 44, 0], [142, 44, 0]]], t:DIMS[1].t, dx:12, dy:4, anchor:"start" }
   ];
   var BY = {}; PARTS.forEach(function(pt){ BY[pt.id] = pt; });
 
@@ -628,7 +633,7 @@ $("#reserveBtn").addEventListener("click", function(){
   function addOff(p, part, ex){ var o = BY[part].off; return [p[0] + o[0] * ex, p[1] + o[1] * ex, p[2] + o[2] * ex]; }
 
   function state(p){
-    return { draw:ease(0, .17, p), dim:ease(.15, .21, p) - ease(.28, .31, p), panel:ease(.3, .38, p) - ease(.46, .52, p), th:mix(150, 32, ease(.5, .64, p)) * R, ex:ease(.66, .88, p), call:ease(.86, .94, p) };
+    return { draw:ease(0, .17, p), dim:ease(.15, .21, p), turn:ease(.5, .64, p), panel:ease(.3, .38, p) - ease(.46, .52, p), th:mix(150, 32, ease(.5, .64, p)) * R, ex:ease(.66, .88, p), call:ease(.86, .94, p) };
   }
   /* paint order: if two boxes are apart along some axis, the one on the far side from the camera goes first.
      Comparing centres alone fails for long parts (the back wall would cover the cabinets in front of it). */
@@ -675,9 +680,10 @@ $("#reserveBtn").addEventListener("click", function(){
       });
     });
     // overall sizes
-    if (s.dim > .01){
-      var u = 1 / FIT, gd = '<g class="xdims" style="opacity:' + Math.min(1, s.dim * 1.5).toFixed(3) + '">';
-      DIMS.forEach(function(m, k){
+    var dimO = Math.min(1, s.dim * 1.5) * Math.abs(s.turn * 2 - 1);
+    if (s.dim > .01 && dimO > .01){
+      var u = 1 / FIT, gd = '<g class="xdims" style="opacity:' + dimO.toFixed(3) + '">';
+      (s.turn < .5 ? DIMS : DIMS_F).forEach(function(m, k){
         var len = clamp(s.dim * 1.5 - k * .15), A = P(m.a), B = P(m.b), Bx = [A[0] + (B[0] - A[0]) * len, A[1] + (B[1] - A[1]) * len];
         m.ext.forEach(function(e){ gd += '<path class="xext" d="M' + pt(e[0]) + "L" + pt(e[1]) + '"/>'; });
         gd += '<path d="M' + A[0].toFixed(2) + " " + A[1].toFixed(2) + "L" + Bx[0].toFixed(2) + " " + Bx[1].toFixed(2) + '"/>';
@@ -721,7 +727,7 @@ $("#reserveBtn").addEventListener("click", function(){
     var td = clamp(s.dim * 3);
     if (td > 0){
       var dm = box0.slice();
-      DIMS.forEach(function(m){ [m.a, m.b].concat(m.ext.map(function(e){ return e[1]; })).forEach(function(q){ var v = P(q); dm[0] = Math.min(dm[0], v[0]); dm[1] = Math.min(dm[1], v[1]); dm[2] = Math.max(dm[2], v[0]); dm[3] = Math.max(dm[3], v[1] + 10); }); });
+      (s.turn < .5 ? DIMS : DIMS_F).forEach(function(m){ [m.a, m.b].concat(m.ext.map(function(e){ return e[1]; })).forEach(function(q){ var v = P(q); dm[0] = Math.min(dm[0], v[0]); dm[1] = Math.min(dm[1], v[1]); dm[2] = Math.max(dm[2], v[0]); dm[3] = Math.max(dm[3], v[1] + 10); }); });
       var nar = innerWidth < 860; dm[0] -= nar ? 46 : 18; dm[2] += nar ? 52 : 20; // label room either side (labels keep their screen size, so phones need more)
       bx = [Math.min(bx[0], mix(box0[0], dm[0], td)), Math.min(bx[1], mix(box0[1], dm[1], td)), Math.max(bx[2], mix(box0[2], dm[2], td)), Math.max(bx[3], mix(box0[3], dm[3], td))];
     }
