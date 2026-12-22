@@ -888,6 +888,31 @@ track("view_item", { value: P.price });
   addEventListener("scroll", upd, { passive:true }); upd();
 })();
 
+/* Reviews. SAMPLE content for layout only: replace with real owner reviews before launch.
+   source: where the review came from ("Store", "Trustpilot", "Google"); verified: true only for confirmed buyers. */
+var REVIEWS = [
+  { title:"Dinner outside every night now", body:"Went from a rusty grill cart to a real kitchen in one afternoon. The shutter lifts by hand in seconds and the glass-door fridge keeps drinks cold on the hottest days.", name:"Sample owner", where:"Austin, TX", when:"", source:"Sample", verified:false },
+  { title:"Looks like it was built for the house", body:"We picked Anthracite Grey with white doors and it fits our patio. Closing the shutter at night means no more covers blowing around.", name:"Sample owner", where:"Charlotte, NC", when:"", source:"Sample", verified:false },
+  { title:"Better than the quotes we got", body:"Contractors quoted months and a lot more money for a masonry kitchen. The POD arrived flat-packed and we were cooking the same weekend.", name:"Sample owner", where:"Tampa, FL", when:"", source:"Sample", verified:false },
+  { title:"Delivery was the easy part", body:"The pallet came to the driveway and we had it in the yard fast. Hooking it up at the single rear panel took our plumber under an hour.", name:"Sample owner", where:"Scottsdale, AZ", when:"", source:"Sample", verified:false },
+  { title:"A sink outside changes everything", body:"Having a sink next to the grill sounds small until you use it. Prep, cook and clean up without walking back into the kitchen.", name:"Sample owner", where:"Denver, CO", when:"", source:"Sample", verified:false },
+  { title:"Solid, simple, well made", body:"The powder-coated frame feels built to last and the gas struts make the shutter effortless. Support answered every question before we ordered.", name:"Sample owner", where:"Portland, OR", when:"", source:"Sample", verified:false }
+];
+(function(){
+  var grids = $$("[data-reviews]"); if (!grids.length) return;
+  var esc = function(s){ return String(s).replace(/[&<>"]/g, function(c){ return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]; }); };
+  var star = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z"/></svg>';
+  var html = REVIEWS.map(function(r){
+    var ini = r.verified ? r.name.split(/\s+/).map(function(w){ return w.charAt(0); }).join("").slice(0, 2).toUpperCase() : "NOL";
+    var meta = [r.where, "NOL POD", r.when].filter(Boolean).map(esc).join(" · ");
+    return '<article class="rev"><div class="rev-top"><div class="rev-stars" role="img" aria-label="5 out of 5 stars">' + star + star + star + star + star + '</div>' +
+      '<span class="rev-src">' + esc(r.source) + '</span></div><h3>' + esc(r.title) + '</h3><blockquote>' + esc(r.body) + '</blockquote>' +
+      '<div class="rev-by"><span class="rev-av" aria-hidden="true">' + esc(ini) + '</span><div class="rev-who"><b>' + esc(r.name) + '</b><small>' + meta + '</small></div>' +
+      (r.verified ? '<span class="rev-ok">' + ICO("i-check") + 'Verified buyer</span>' : "") + '</div></article>';
+  }).join("");
+  grids.forEach(function(g){ g.innerHTML = html; });
+})();
+
 /* Highlight icons: on touch screens, play the hover motion once as each card comes into view */
 (function(){
   var cards = $$(".hl-grid > div"); if (!cards.length || reduce || !matchMedia("(hover: none)").matches || !("IntersectionObserver" in window)) return;

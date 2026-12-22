@@ -785,3 +785,25 @@ sup{font-size:.32em;vertical-align:top;position:relative;top:.35em;margin-left:.
   .pol-toc ol{columns:1}
   .pol-dl{grid-template-columns:1fr;gap:.1rem}.pol-dl dd{margin-bottom:.5rem}
 }
+
+/* Reviews */
+.rev-head{display:flex;align-items:flex-end;justify-content:space-between;gap:2rem;margin-bottom:clamp(1.5rem,3vw,2.5rem)}
+.rev-head h2{margin:0;font-size:clamp(2.4rem,5vw,4.2rem);font-weight:400;letter-spacing:-.045em;line-height:1}
+.rev-head p{max-width:17rem;margin:0;font-size:.85rem;line-height:1.5;color:var(--muted);text-align:right}
+.rev-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.1rem}
+.rev{display:flex;flex-direction:column;padding:1.5rem 1.5rem 1.3rem;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--card-2)}
+.rev-top{display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.rev-stars{display:flex;gap:3px;color:var(--green)}
+.rev-stars svg{width:14px;height:14px;fill:currentColor}
+.rev-src{padding:.3rem .65rem;border-radius:999px;background:var(--card);font-size:.72rem;font-weight:500;color:var(--ink-2)}
+.rev h3{margin:1.1rem 0 .55rem;font-size:1.12rem;font-weight:400;letter-spacing:-.01em}
+.rev blockquote{margin:0 0 1.3rem;font-size:.92rem;line-height:1.6;color:var(--ink-2)}
+.rev-by{display:flex;align-items:center;gap:.8rem;margin-top:auto;padding-top:1.1rem;border-top:1px solid var(--line)}
+.rev-av{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:50%;background:var(--green);color:#fff;font-size:.78rem;font-weight:600}
+.rev-who{min-width:0;flex:1}
+.rev-who b{display:block;font-size:.9rem;font-weight:500}
+.rev-who small{display:block;font-size:.76rem;color:var(--muted)}
+.rev-ok{display:flex;align-items:center;gap:.3rem;font-size:.76rem;font-weight:500;color:var(--ink-2);white-space:nowrap}
+.rev-ok .ico{width:14px;height:14px}
+@media (max-width:960px){.rev-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.rev-head{flex-direction:column;align-items:flex-start;gap:.8rem}.rev-head p{text-align:left;max-width:none}.rev-grid{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:86%;gap:.8rem;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 calc(var(--gut) * -1);padding:0 var(--gut) .4rem;scroll-padding:0 var(--gut);scrollbar-width:none}.rev-grid::-webkit-scrollbar{display:none}.rev{padding:1.3rem;scroll-snap-align:start}}
