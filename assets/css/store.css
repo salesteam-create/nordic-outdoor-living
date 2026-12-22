@@ -866,3 +866,20 @@ sup{font-size:.32em;vertical-align:top;position:relative;top:.35em;margin-left:.
 .buy-img img.buy-pic{object-fit:contain}
 .buy-img img.buy-fill{object-fit:cover;filter:blur(26px) saturate(1.05) brightness(.92);transform:scale(1.2)}
 .buy-img:hover img.buy-fill{transform:scale(1.2)}
+/* Reviews: slow marquee. Pauses on hover or touch; still and swipeable with reduced motion */
+.rev-grid.rev-marquee{display:block;overflow:hidden;margin:0 calc(var(--gut) * -1);padding:.3rem 0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.rev-track{display:flex;width:max-content;animation:revRun 80s linear infinite}
+.rev-track .rev{flex:none;width:clamp(272px,30vw,400px);margin-right:1.1rem}
+.rev-marquee:hover .rev-track,.rev-marquee:active .rev-track{animation-play-state:paused}
+@keyframes revRun{to{transform:translateX(-50%)}}
+@media (max-width:640px){.rev-track{animation-duration:55s}.rev-track .rev{margin-right:.8rem}.rev-grid.rev-marquee{-webkit-mask-image:none;mask-image:none}}
+@media (prefers-reduced-motion:reduce){
+  .rev-grid.rev-marquee{overflow-x:auto;scroll-snap-type:x mandatory;padding:0 var(--gut);-webkit-mask-image:none;mask-image:none;scrollbar-width:none}
+  .rev-track{animation:none}
+  .rev-track .rev{scroll-snap-align:start}
+  .rev-track .rev[aria-hidden]{display:none}
+}
+/* Marquee runs the full width of the screen */
+.reviews{overflow:hidden}
+.rev-grid.rev-marquee{margin:0 calc(50% - 50vw)}
+@media (prefers-reduced-motion:reduce){.rev-grid.rev-marquee{margin:0 calc(var(--gut) * -1)}}

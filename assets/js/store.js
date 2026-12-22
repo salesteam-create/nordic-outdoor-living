@@ -910,7 +910,9 @@ var REVIEWS = [
       '<div class="rev-by"><span class="rev-av" aria-hidden="true">' + esc(ini) + '</span><div class="rev-who"><b>' + esc(r.name) + '</b><small>' + meta + '</small></div>' +
       (r.verified ? '<span class="rev-ok">' + ICO("i-check") + 'Verified buyer</span>' : "") + '</div></article>';
   }).join("");
-  grids.forEach(function(g){ g.innerHTML = html; });
+  // Slow marquee: the cards run twice in one track so the loop is seamless; the copy is hidden from screen readers.
+  var copy = html.replace(/<article class="rev">/g, '<article class="rev" aria-hidden="true">');
+  grids.forEach(function(g){ g.classList.add("rev-marquee"); g.innerHTML = '<div class="rev-track">' + html + copy + '</div>'; });
 })();
 
 /* Comparison: label each cell with its column name for the stacked phone layout */
