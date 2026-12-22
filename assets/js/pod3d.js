@@ -309,7 +309,11 @@ function placeLabels(){
     tmpV.copy(d.at).project(camera);
     const vis = on && tmpV.z < 1 && Math.abs(tmpV.x) < 1.1 && Math.abs(tmpV.y) < 1.1 && !hidden(d.at);
     d.el.style.opacity = vis ? 1 : 0;
-    if (vis) d.el.style.transform = "translate(" + ((tmpV.x + 1) / 2 * w).toFixed(1) + "px," + ((1 - tmpV.y) / 2 * h).toFixed(1) + "px) translate(-50%,-50%)";
+    if (vis){ // keep the whole label inside the viewer
+      const hw = d.el.offsetWidth / 2 + 8, hh = d.el.offsetHeight / 2 + 8;
+      const x = Math.min(w - hw, Math.max(hw, (tmpV.x + 1) / 2 * w)), y = Math.min(h - hh, Math.max(hh, (1 - tmpV.y) / 2 * h));
+      d.el.style.transform = "translate(" + x.toFixed(1) + "px," + y.toFixed(1) + "px) translate(-50%,-50%)";
+    }
   });
 }
 
@@ -365,7 +369,8 @@ function syncDoorBtn(){
 /* ---------- camera ---------- */
 const HOME = { pos: new THREE.Vector3(2.5, 1.85, 5.6), target: new THREE.Vector3(0, .78, 0) };
 let fly = null;
-function fitDistance(){ const a = camera.aspect; return 1.12 * (a < 1 ? 1 + (1 - a) * 1.6 : a > 1.4 ? .85 : 1); }
+let fitK = 1; // >1 on phones, where the buttons and hint take room from the model
+function fitDistance(){ const a = camera.aspect; return fitK * 1.12 * (a < 1 ? 1 + (1 - a) * 1.6 : a > 1.4 ? .85 : 1); }
 function resetView(animate){
   const to = HOME.pos.clone().sub(HOME.target).multiplyScalar(fitDistance()).add(HOME.target);
   if (!animate){ camera.position.copy(to); controls.target.copy(HOME.target); return; }
@@ -519,7 +524,13 @@ function init(){
   }
   const ro = new ResizeObserver(() => {
     const w = root.clientWidth, h = root.clientHeight; if (!w || !h) return;
-    renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+    renderer.setSize(w, h, false); camera.aspect = w / h;
+    // Phones: the button bar (bottom) and hint (top) sit over the canvas. Fit the model in the space between them.
+    const bar = root.querySelector(".p3d-ui"), tip = root.querySelector(".p3d-hint");
+    const bh = w < 600 && bar ? bar.offsetHeight + 12 : 0, th = w < 600 && tip ? tip.offsetHeight + 8 : 0;
+    fitK = (EMBED ? 1.14 : 1) + (bh + th) / h * .75;
+    if (bh || th) camera.setViewOffset(w, h, 0, (bh - th) / 2, w, h); else camera.clearViewOffset();
+    camera.updateProjectionMatrix();
     if (composer){ composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(w, h); }
     if (!userMoved) resetView(false);
     draw(); kick();

@@ -913,6 +913,12 @@ var REVIEWS = [
   grids.forEach(function(g){ g.innerHTML = html; });
 })();
 
+/* Comparison: label each cell with its column name for the stacked phone layout */
+$$(".cmp").forEach(function(tb){
+  var names = $$("thead th", tb).map(function(th){ var n = th.querySelector(".cmp-name"); return n ? n.textContent.trim() : ""; });
+  $$("tbody tr:not(.cmp-cta)", tb).forEach(function(tr){ $$("td", tr).forEach(function(td){ var n = names[td.cellIndex]; if (n) td.setAttribute("data-label", n); }); });
+});
+
 /* Highlight icons: on touch screens, play the hover motion once as each card comes into view */
 (function(){
   var cards = $$(".hl-grid > div"); if (!cards.length || reduce || !matchMedia("(hover: none)").matches || !("IntersectionObserver" in window)) return;

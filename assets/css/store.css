@@ -664,7 +664,7 @@ sup{font-size:.32em;vertical-align:top;position:relative;top:.35em;margin-left:.
   .stage{aspect-ratio:4/3.4}
 }
 @media (max-width:860px){.hl-grid,.inc-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:480px){.hl-grid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:480px){.hl-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}.hl-grid > div{min-height:0;padding:1rem}.hl-grid b{margin-top:1.1rem;font-size:.95rem}.hl-grid span{font-size:.8rem}}
 
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{transition:none !important;animation:none !important}}
 .closer + .cooking{padding-top:clamp(4rem,8vw,7rem)}
@@ -807,3 +807,62 @@ sup{font-size:.32em;vertical-align:top;position:relative;top:.35em;margin-left:.
 .rev-ok .ico{width:14px;height:14px}
 @media (max-width:960px){.rev-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:640px){.rev-head{flex-direction:column;align-items:flex-start;gap:.8rem}.rev-head p{text-align:left;max-width:none}.rev-grid{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:86%;gap:.8rem;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 calc(var(--gut) * -1);padding:0 var(--gut) .4rem;scroll-padding:0 var(--gut);scrollbar-width:none}.rev-grid::-webkit-scrollbar{display:none}.rev{padding:1.3rem;scroll-snap-align:start}}
+
+/* ---------- Fit and finish across screen sizes ---------- */
+.ft-news input{min-width:0;width:100%}
+@media (max-width:380px){.ft-news{grid-template-columns:minmax(0,1fr)}.ft-news .pill{justify-self:start}}
+.mini b .mini-x{display:inline;font-size:inherit;color:inherit}
+@media (max-width:400px){.mini b .mini-x{display:none}}
+/* bigger tap areas on small text links, without moving the underline */
+.link,.crumbs a{position:relative}
+.link::after,.crumbs a::after{content:"";position:absolute;inset:-12px -8px}
+/* nothing under 12px on phones */
+@media (max-width:767px){
+  .chip i{width:22px;height:22px;font-size:12px}
+  .tags li,.cmp-tag,.quote-by small,.thumb .t3d-l{font-size:12px}
+}
+
+/* 3D viewer: buttons wrap instead of hiding off the edge */
+@media (max-width:600px){
+  .p3d-ui{flex-wrap:wrap;overflow:visible;justify-content:flex-start;max-width:none}
+  .p3d-btn{padding:0 .65rem}
+}
+/* Trust strip: icon above text on phones */
+@media (max-width:480px){
+  .trust{padding:.8rem .5rem}
+  .trust li{flex-direction:column;gap:.3rem;font-size:.74rem;line-height:1.3}
+}
+/* Comparison: stacked cards on phones, nothing scrolls sideways */
+@media (max-width:700px){
+  .cmp-wrap{overflow:visible;padding:0}
+  .cmp,.cmp tbody{display:block;min-width:0;width:100%}
+  .cmp thead{display:none}
+  .cmp tbody tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;padding:1.1rem 0;border-bottom:1px solid var(--line)}
+  .cmp tbody tr:last-child{border-bottom:0}
+  .cmp tbody th,.cmp td{display:block;width:auto;padding:0;border:0}
+  .cmp tbody th{grid-column:1/-1;font-weight:500;color:var(--ink);font-size:.95rem}
+  .cmp td.us{grid-column:1/-1;width:auto;padding:.75rem .9rem;border-radius:14px}
+  .cmp td:not(.us){padding:.1rem .2rem 0}
+  .cmp td[data-label]::before{content:attr(data-label);display:block;margin-bottom:.35rem;font-size:.74rem;font-weight:500;color:var(--muted)}
+  .cmp td.us[data-label]::before{color:rgba(255,255,255,.7)}
+  .cmp td .cell{font-size:.86rem}
+  .cmp tbody tr.cmp-cta{grid-template-columns:minmax(0,1fr);border-bottom:0}
+  .cmp-cta th,.cmp-cta td:not(.us){display:none}
+  .cmp tbody .cmp-cta td.us{background:none;padding:0}
+  .cmp-cta td.us .pill{background:var(--green);color:#fff}
+}
+/* Header on very small phones: keep the logo and the button inside the screen */
+@media (max-width:370px){.hd-in{gap:.75rem;padding:0 1rem}.hd-price{display:none}}
+/* Product gallery on phones: give the 3D view more height so the model clears its buttons */
+@media (max-width:600px){.stage.is3d{aspect-ratio:1/1.1}}
+/* Phone thumbnails share the full width so every one is visible */
+@media (max-width:560px){.thumbs{grid-auto-columns:minmax(0,1fr);overflow-x:visible}}
+/* Colour buttons: one line each; stack when the buy column gets narrow (small laptops, tablets) */
+.sw{grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr))}
+.sw button{white-space:nowrap}
+/* Very wide screens: let the hero grow so the film is not cropped into a thin strip */
+.hero-frame{max-height:max(980px,52vw)}
+/* Home order card: the whole POD is always in view; a blurred copy fills any spare space */
+.buy-img img.buy-pic{object-fit:contain}
+.buy-img img.buy-fill{object-fit:cover;filter:blur(26px) saturate(1.05) brightness(.92);transform:scale(1.2)}
+.buy-img:hover img.buy-fill{transform:scale(1.2)}
