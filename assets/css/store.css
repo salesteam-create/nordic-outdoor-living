@@ -627,6 +627,26 @@ sup{font-size:.32em;vertical-align:top;position:relative;top:.35em;margin-left:.
 .hl-grid .ico{width:22px;height:22px;color:var(--green-2);margin-bottom:auto}
 .hl-grid b{font-weight:500;margin-top:2rem}
 .hl-grid span{font-size:.84rem;color:var(--ink-2)}
+/* highlight icons: a small, one-shot motion when the card is hovered (or scrolls into view on touch) */
+.hl-ico *{transition:transform .6s var(--ease),opacity .45s var(--ease),stroke-dashoffset .6s var(--ease)}
+.hl-flame .f-out{transform-origin:12px 21px}
+.hl-flame .f-in{transform-origin:12px 19.5px;transform:scale(0);opacity:0}
+.hl-plug .p-glow{stroke-dasharray:2.2;stroke-dashoffset:2.2;opacity:0}
+.hl-plug .p-body{transform:translateY(1.5px)}
+.hl-truck .t-speed{stroke-dasharray:2.2;stroke-dashoffset:2.2;opacity:0}
+.hl-truck .t-wheel{transform:rotate(0)}
+.hl-drop .d-fill{fill:currentColor;fill-opacity:.22;stroke:none;transform:translateY(18px)}
+.hl-drop .d-shine{stroke-dasharray:4;stroke-dashoffset:4;opacity:0}
+.hl-grid > div:hover .f-out,.hl-grid > div.hl-on .f-out{transform:scale(1.06)}
+.hl-grid > div:hover .f-in,.hl-grid > div.hl-on .f-in{transform:scale(1);opacity:1;transition-delay:.08s}
+.hl-grid > div:hover .p-body,.hl-grid > div.hl-on .p-body{transform:translateY(0)}
+.hl-grid > div:hover .p-glow,.hl-grid > div.hl-on .p-glow{stroke-dashoffset:0;opacity:1;transition-delay:.25s}
+.hl-grid > div:hover .t-body,.hl-grid > div.hl-on .t-body{transform:translateX(1.5px)}
+.hl-grid > div:hover .t-wheel,.hl-grid > div.hl-on .t-wheel{transform:rotate(240deg)}
+.hl-grid > div:hover .t-speed,.hl-grid > div.hl-on .t-speed{stroke-dashoffset:0;opacity:1;transition-delay:.1s}
+.hl-grid > div:hover .d-fill,.hl-grid > div.hl-on .d-fill{transform:translateY(7px);transition-duration:.9s}
+.hl-grid > div:hover .d-shine,.hl-grid > div.hl-on .d-shine{stroke-dashoffset:0;opacity:1;transition-delay:.35s}
+@media (prefers-reduced-motion:reduce){.hl-ico *{transition:none}}
 .inc-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--gut)}
 .inc{background:var(--card);border-radius:var(--r);overflow:hidden;padding:8px 8px 1.1rem}
 .inc img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:calc(var(--r) - 8px);margin-bottom:1rem}

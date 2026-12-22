@@ -888,6 +888,13 @@ track("view_item", { value: P.price });
   addEventListener("scroll", upd, { passive:true }); upd();
 })();
 
+/* Highlight icons: on touch screens, play the hover motion once as each card comes into view */
+(function(){
+  var cards = $$(".hl-grid > div"); if (!cards.length || reduce || !matchMedia("(hover: none)").matches || !("IntersectionObserver" in window)) return;
+  var io = new IntersectionObserver(function(en){ en.forEach(function(x){ if (x.isIntersecting){ x.target.classList.add("hl-on"); io.unobserve(x.target); } }); }, { rootMargin: "0px 0px -20% 0px" });
+  cards.forEach(function(c){ io.observe(c); });
+})();
+
 /* Home: interactive 3D POD in place of a photo, loaded when it comes near the screen */
 (function(){
   var el = $("[data-pod3d]"); if (!el) return;
