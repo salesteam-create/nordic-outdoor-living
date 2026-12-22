@@ -345,7 +345,6 @@ HEAD = """<!doctype html>
     <a class="mark" href="index.html" aria-label="Nordic Outdoor Living home"><span class="lockup" aria-hidden="true"></span></a>
     <nav class="hd-nav" aria-label="Main">
       <a href="index.html#pod">The POD</a>
-      <a href="index.html#closer">Up close</a>
       <a href="index.html#delivery">Delivery</a>
       <a href="index.html#faq">Help</a>
     </nav>
@@ -384,7 +383,7 @@ HEAD = """<!doctype html>
         <button class="pill pill-dark" type="submit">Subscribe</button>
         <p class="msg" aria-live="polite"></p>
       </form>
-      <div><h4>Shop</h4><a href="product.html">NOL POD</a><a href="index.html#closer">Features</a><a href="product.html#specs">Specifications</a></div>
+      <div><h4>Shop</h4><a href="product.html">NOL POD</a><a href="index.html#pod">Features</a><a href="product.html#spec-table">Specifications</a></div>
       <div><h4>Support</h4><a href="index.html#faq">FAQ</a><a href="index.html#callback">Contact us</a><a href="index.html#delivery">Delivery</a><a href="mailto:support@nolshop.com">support@nolshop.com</a></div>
       <div><h4>Policies</h4>{footpol}</div>
     </div>
