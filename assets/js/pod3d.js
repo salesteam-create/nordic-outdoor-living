@@ -248,8 +248,8 @@ function build(m){
   pod.add(tag(roof, "Lift-up shutter"));
   [-1, 1].forEach((sx) => {
     const body = cyl(.012, 1, m.black, 16), rod = cyl(.005, 1, m.steel, 12);
-    const top = new THREE.Object3D(); top.position.set(sx * 1.185, -.55, -.02); roof.add(top);
-    struts.push({ body, rod, a: new THREE.Vector3(sx * 1.185, .92, 0), top }); pod.add(tag(body, "Gas strut"), tag(rod, "Gas strut"));
+    const top = new THREE.Object3D(); top.position.set(sx * 1.185, -.30, -.02); roof.add(top);
+    struts.push({ body, rod, a: new THREE.Vector3(sx * 1.185, 1.0, .41), top }); pod.add(tag(body, "Gas strut"), tag(rod, "Gas strut"));
   });
   // rear utility panel: every connection comes in at one place on the back
   const brass = new THREE.MeshStandardMaterial({ color: 0xb98a3e, metalness: 1, roughness: .32 });
