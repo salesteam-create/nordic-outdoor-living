@@ -579,8 +579,8 @@ $("#reserveBtn").addEventListener("click", function(){
   ];
   /* rear connections: port on the panel, then out behind the POD to a label on the ground */
   var PIPES = [
-    { x:76, z:22, lx:122, ld:70, ty:6, label:"Power" }, { x:71, z:22, lx:92, ld:70, ty:15, label:"Gas" }, { x:66, z:22, lx:62, ld:70, ty:6, label:"Hot water" },
-    { x:61, z:22, lx:32, ld:70, ty:15, label:"Cold water" }, { x:58, z:18.5, lx:2, ld:70, ty:6, label:"Gray water" }
+    { x:76, z:22, lx:118, ld:68, ty:7, label:"Power" }, { x:71, z:22, lx:89, ld:68, ty:7, label:"Gas" }, { x:66, z:22, lx:60, ld:68, ty:7, label:"Hot water" },
+    { x:61, z:22, lx:31, ld:68, ty:7, label:"Cold water" }, { x:58, z:18.5, lx:2, ld:68, ty:7, label:"Gray water" }
   ];
   /* exploded callouts: point on the part, which side the label sits */
   var CALLS = [
@@ -595,7 +595,7 @@ $("#reserveBtn").addEventListener("click", function(){
   /* overall sizes, drawn once the outline is complete (rear view: back, right side and top face the camera).
      Each: the measured line, two extension lines from the POD to it, the label and where it sits in screen px. */
   var DIMS = [
-    { a:[0, 112, 0], b:[120, 112, 0], ext:[[[0, 46, 0], [0, 116, 0]], [[120, 46, 0], [120, 116, 0]]], t:units("8 ft 6 in wide"), dx:0, dy:18, anchor:"middle" },
+    { a:[0, 60, 0], b:[120, 60, 0], ext:[[[0, 46, 0], [0, 64, 0]], [[120, 46, 0], [120, 64, 0]]], t:units("8 ft 6 in wide"), dx:0, dy:18, anchor:"middle" },
     { a:[138, -14, 0], b:[138, 44, 0], ext:[[[124, -14, 0], [142, -14, 0]], [[124, 44, 0], [142, 44, 0]]], t:units("3 ft deep"), dx:-12, dy:4, anchor:"end" }
   ];
   // the same sizes once the drawing has turned to the front: width runs along the front edge
@@ -684,6 +684,7 @@ $("#reserveBtn").addEventListener("click", function(){
     if (s.dim > .01 && dimO > .01){
       var u = 1 / FIT, gd = '<g class="xdims" style="opacity:' + dimO.toFixed(3) + '">';
       (s.turn < .5 ? DIMS : DIMS_F).forEach(function(m, k){
+        if (k === 0 && s.turn < .5 && s.panel > .02) return; // the connection labels already span the width
         var len = clamp(s.dim * 1.5 - k * .15), A = P(m.a), B = P(m.b), Bx = [A[0] + (B[0] - A[0]) * len, A[1] + (B[1] - A[1]) * len];
         m.ext.forEach(function(e){ gd += '<path class="xext" d="M' + pt(e[0]) + "L" + pt(e[1]) + '"/>'; });
         gd += '<path d="M' + A[0].toFixed(2) + " " + A[1].toFixed(2) + "L" + Bx[0].toFixed(2) + " " + Bx[1].toFixed(2) + '"/>';
@@ -700,7 +701,7 @@ $("#reserveBtn").addEventListener("click", function(){
       PIPES.forEach(function(q, k){
         var a = addOff([q.x, 40, q.z], "wall", s.ex), b = addOff([q.x, 52, q.z], "wall", s.ex), c = addOff([q.lx, q.ld, 0], "wall", s.ex);
         var len = clamp(s.panel * 1.4 - k * .08);
-        g += '<path pathLength="1" style="stroke-dashoffset:' + (1 - len).toFixed(3) + '" d="M' + pt(a) + "L" + pt(b) + "L" + pt([c[0], c[1], q.z]) + "L" + pt(c) + '"/>';
+        g += '<path pathLength="1" style="stroke-dashoffset:' + (1 - len).toFixed(3) + '" d="M' + pt(a) + "L" + pt(b) + "L" + pt(c) + '"/>';
         var cs = P(c);
         g += '<circle cx="' + cs[0].toFixed(2) + '" cy="' + cs[1].toFixed(2) + '" r=".9"/><text x="' + cs[0].toFixed(2) + '" y="' + (cs[1] + q.ty).toFixed(2) + '" text-anchor="middle" style="opacity:' + clamp(len * 2 - 1).toFixed(3) + '">' + q.label + "</text>";
       });
