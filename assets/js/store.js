@@ -910,9 +910,14 @@ var REVIEWS = [
       '<div class="rev-by"><span class="rev-av" aria-hidden="true">' + esc(ini) + '</span><div class="rev-who"><b>' + esc(r.name) + '</b><small>' + meta + '</small></div>' +
       (r.verified ? '<span class="rev-ok">' + ICO("i-check") + 'Verified buyer</span>' : "") + '</div></article>';
   }).join("");
-  // Slow marquee: the cards run twice in one track so the loop is seamless; the copy is hidden from screen readers.
-  var copy = html.replace(/<article class="rev">/g, '<article class="rev" aria-hidden="true">');
-  grids.forEach(function(g){ g.classList.add("rev-marquee"); g.innerHTML = '<div class="rev-track">' + html + copy + '</div>'; });
+  // Two slow marquee rows moving in opposite directions. Each track holds two identical halves (each half is the
+  // reviews twice, so it is wider than any screen) and slides by exactly one half for a seamless loop.
+  // Row 1's first set is the real content; every other copy is hidden from screen readers.
+  var hide = function(s){ return s.replace(/<article class="rev">/g, '<article class="rev" aria-hidden="true">'); };
+  var cards = html.match(/<article class="rev">[\s\S]*?<\/article>/g) || [];
+  var rot = cards.slice(3).concat(cards.slice(0, 3)).join("");
+  var row1 = html + hide(html + html + html), row2 = hide(rot + rot + rot + rot);
+  grids.forEach(function(g){ g.classList.add("rev-marquee"); g.innerHTML = '<div class="rev-track">' + row1 + '</div><div class="rev-track rev-rev" aria-hidden="true">' + row2 + '</div>'; });
 })();
 
 /* Comparison: label each cell with its column name for the stacked phone layout */
